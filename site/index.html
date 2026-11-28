@@ -931,11 +931,12 @@ html.lgtext{font-size:118.75%}
 html,body{overflow:hidden;background:var(--bg)}
 .wrap{display:block;height:100%;padding:0}
 /* fill the whole screen, edge to edge, under the status bar and down past the home bar */
-/* --fullh: the real screen height on the Home Screen app (iOS reports it one status bar short) */
-.device{position:fixed;top:0;left:0;right:0;bottom:auto;width:auto;height:var(--fullh,100%);min-height:0;max-width:none;margin:0;border-radius:0;box-shadow:none}
+.device{position:fixed;top:0;left:0;right:0;bottom:auto;width:auto;height:100%;min-height:0;max-width:none;margin:0;border-radius:0;box-shadow:none}
 @media (min-width:640px){html,body{background:var(--stage)}.device{left:50%;right:auto;width:600px;margin-left:-300px;box-shadow:0 0 0 1px var(--line),0 30px 80px -40px rgb(0 0 0 / .35)}}
 /* the header art runs up behind the clock; the header itself starts below it */
 #scroll>.top{padding-top:env(safe-area-inset-top,0px)}
+/* iOS 26 Home Screen apps: 100% and 100dvh come up one status bar short; 100lvh is the whole screen */
+@media (display-mode:standalone){html,body{height:100lvh}.device{height:100lvh}}
 .deco{height:calc(280px + env(safe-area-inset-top,0px))}
 /* tab bar sits on the bottom edge; the home bar area is part of it */
 .tabbar{left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom,0px));padding:0 10px env(safe-area-inset-bottom,0px);border-radius:24px 24px 0 0;align-items:center;box-shadow:0 -10px 30px -18px rgb(0 0 0 / .35),inset 0 1px 0 var(--line)}
@@ -2697,15 +2698,6 @@ function exportJSON(){
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ pull(); checkUpdate(); } else if(syncDirty){ clearTimeout(pushT); push(); } });
 addEventListener('online',()=>{ if(syncDirty) push(); else pull(); });
 
-
-/* ---------- Home Screen app: use the full screen height (iOS leaves a status-bar-sized gap at the bottom) ---------- */
-(function fitScreen(){
-  const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  if (!standalone) return;
-  const set = () => { const portrait = innerWidth < innerHeight; const h = portrait ? Math.max(innerHeight, screen.height || 0) : innerHeight;
-    document.documentElement.style.setProperty('--fullh', h + 'px'); };
-  set(); addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 300));
-})();
 /* ================= boot ================= */
 function boot(){
   let raw=null, bad=false;
