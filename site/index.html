@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Groceries">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -928,12 +928,23 @@ html.lgtext{font-size:118.75%}
 @media (prefers-reduced-motion:reduce){.qstep,.add .mic.on{animation:none}}
 
 /* ---------- the real app: full screen, no demo stage ---------- */
-html,body{overflow:hidden}
-body{background:var(--bg)}
+html,body{overflow:hidden;background:var(--bg)}
 .wrap{display:block;height:100%;padding:0}
-.device{width:100%;max-width:600px;height:100%;min-height:0;margin:0 auto;border-radius:0;box-shadow:none}
-@media (min-width:640px){body{background:var(--stage)}.device{box-shadow:0 0 0 1px var(--line),0 30px 80px -40px rgb(0 0 0 / .35)}}
+/* fill the whole screen, edge to edge, under the status bar and down past the home bar */
+.device{position:fixed;inset:0;width:auto;height:auto;min-height:0;max-width:none;margin:0;border-radius:0;box-shadow:none}
+@media (min-width:640px){html,body{background:var(--stage)}.device{left:50%;right:auto;width:600px;margin-left:-300px;box-shadow:0 0 0 1px var(--line),0 30px 80px -40px rgb(0 0 0 / .35)}}
 .app{padding-top:env(safe-area-inset-top,0px)}
+/* the status bar's white clock and battery need a little shade on the light theme */
+.device::after{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;pointer-events:none;background:linear-gradient(rgb(40 30 15 / .30),rgb(40 30 15 / 0))}
+:root[data-theme="dark"] .device::after{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .device::after{display:none}}
+/* tab bar sits on the bottom edge; the home bar area is part of it */
+.tabbar{left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom,0px));padding:0 10px env(safe-area-inset-bottom,0px);border-radius:24px 24px 0 0;align-items:center;box-shadow:0 -10px 30px -18px rgb(0 0 0 / .35),inset 0 1px 0 var(--line)}
+.tab{height:56px}
+.fab{width:56px;height:56px;border-radius:20px}
+#scroll{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.shf{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 /* loading placeholders */
 .pc.skel-c{pointer-events:none}
 .pc.skel-c .pc-img,.pc.skel-c .pc-b i,.dskel i{display:block;background:linear-gradient(90deg,var(--sunken),var(--surface-2),var(--sunken));background-size:200% 100%;animation:pshim 1.3s linear infinite;border-radius:10px}
