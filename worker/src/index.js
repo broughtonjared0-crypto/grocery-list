@@ -113,7 +113,7 @@ async function search(url, env, ctx, allowed) {
   let start = parseInt(url.searchParams.get('start') || '0', 10);
   start = Math.min(250, Math.max(0, Number.isFinite(start) ? start : 0));   // Kroger pages up to 250 results
 
-  const data = await cached(`search2:${loc}:${limit}:${start}:${q.toLowerCase()}`, SEARCH_TTL, url, ctx, async () => {
+  const data = await cached(`search3:${loc}:${limit}:${start}:${q.toLowerCase()}`, SEARCH_TTL, url, ctx, async () => {
     const params = { 'filter.term': q, 'filter.limit': String(limit) };
     if (start) params['filter.start'] = String(start);
     if (loc) params['filter.locationId'] = loc;
@@ -142,7 +142,6 @@ const UNIT = { GRM: 'g', MGM: 'mg', MC: 'mcg', ME: 'mcg', E14: 'cal', KCAL: 'cal
 function mapDetails(p, origin) {
   const base = mapProduct(p, origin);
   const item = (Array.isArray(p.items) && p.items[0]) || {};
-  const aisle = (p.aisleLocations || [])[0];
   const n = (p.nutritionInformation || [])[0];
   const proxied = u => `${origin}/img?u=${encodeURIComponent(u)}`;
   const images = (p.images || []).map(i => {
@@ -159,7 +158,6 @@ function mapDetails(p, origin) {
     fulfillment: item.fulfillment || null,
     rating: num(rr.averageOverallRating),
     reviews: num(rr.totalReviewCount),
-    aisle: aisle ? { description: aisle.description || '', number: aisle.number || '', side: aisle.side || '', shelf: aisle.shelfNumber || '', bay: aisle.bayNumber || '' } : null,
     categories: p.categories || [],
     countryOrigin: p.countryOrigin || '',
     temperature: (p.temperature && p.temperature.indicator) || '',
@@ -355,16 +353,48 @@ async function image(url) {
 /* ---------------- sync ---------------- */
 // One JSON document per sync code: { at: <ms of last change>, data: <app state> }. Last write wins.
 const MAX_SYNC = 6 * 1024 * 1024;
+// Once a day, before the first save of the day, the previous version is kept for 30 days
+// under CODE:copy:YYYY-MM-DD, so a bad save (or a phone that linked the wrong way) can be undone.
+const COPY_TTL = 30 * 86400;
+const copyDay = new Map();   // code -> day already copied (per isolate; KV is checked too)
 async function syncRoute(req, url, env, allowed) {
   if (!env.SYNC) throw new HttpError(500, 'Sync storage is not set up on the Worker');
-  const code = url.pathname.slice(6);
+  const [code, sub, day] = url.pathname.slice(6).split('/');
   if (!/^[A-Z2-9]{12}$/.test(code)) throw new HttpError(400, 'Bad sync code');
+  if (sub !== undefined && sub !== 'copies') throw new HttpError(404, 'Not found');
+  if (sub === 'copies') {
+    if (req.method !== 'GET') throw new HttpError(405, 'Method not allowed');
+    if (day === undefined || day === '') {
+      const r = await env.SYNC.list({ prefix: `${code}:copy:` });
+      const copies = r.keys.map(k => ({ day: k.name.slice(code.length + 6), ...(k.metadata || {}) })).sort((a, b) => b.day < a.day ? -1 : 1);
+      return json({ copies }, 200, allowed);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new HttpError(400, 'Bad day');
+    const text = await env.SYNC.get(`${code}:copy:${day}`);
+    if (!text) return json({ error: 'No copy saved for that day' }, 404, allowed);
+    return new Response(text, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...corsHeaders(allowed) } });
+  }
   if (req.method === 'PUT') {
     const text = await req.text();
     if (text.length > MAX_SYNC) throw new HttpError(413, 'Your list is too big to sync — remove some photos');
     let body;
     try { body = JSON.parse(text); } catch { throw new HttpError(400, 'Bad sync data'); }
     if (!body || typeof body.at !== 'number' || !body.data || !Array.isArray(body.data.list)) throw new HttpError(400, 'Bad sync data');
+    const today = new Date().toISOString().slice(0, 10);
+    if (copyDay.get(code) !== today) {
+      const ck = `${code}:copy:${today}`;
+      const have = await env.SYNC.list({ prefix: ck, limit: 1 });
+      if (!have.keys.length) {
+        const prev = await env.SYNC.get(code);
+        if (prev) {
+          let meta = {};
+          try { const d = JSON.parse(prev); meta = { at: d.at, n: (d.data.list || []).length, t: (d.data.trips || []).length }; } catch {}
+          await env.SYNC.put(ck, prev, { expirationTtl: COPY_TTL, metadata: meta });
+        }
+      }
+      if (copyDay.size > 2000) copyDay.clear();
+      copyDay.set(code, today);
+    }
     await env.SYNC.put(code, text);
     return json({ ok: true, at: body.at }, 200, allowed);
   }
@@ -480,7 +510,12 @@ function mapProduct(p, origin) {
     imageUrl,
     rating: num(p.ratingsAndReviews && p.ratingsAndReviews.averageOverallRating),
     reviews: num(p.ratingsAndReviews && p.ratingsAndReviews.totalReviewCount),
+    aisle: mapAisle(p.aisleLocations),
   };
+}
+function mapAisle(list) {
+  const a = Array.isArray(list) && list[0];
+  return a ? { description: a.description || '', number: a.number || '', side: a.side || '', shelf: a.shelfNumber || '', bay: a.bayNumber || '' } : null;
 }
 
 const SIZE_PREF = ['medium', 'large', 'xlarge', 'small', 'thumbnail'];
