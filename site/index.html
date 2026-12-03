@@ -1035,7 +1035,18 @@ html,body{overflow:hidden;background:var(--bg)}
 .tadd{display:flex;gap:8px;margin-top:12px}
 .tadd input{flex:1;min-width:0;height:40px;border-radius:12px;padding:0 12px;background:var(--sunken);border:0;font:inherit;font-size:16px;color:var(--ink)}
 .tadd .btn{height:40px}
+.psub{display:flex;align-items:center;gap:8px;margin:14px 4px 6px}.psub:first-of-type{margin-top:4px}.psub .emo{flex:none;width:auto;height:auto;font-size:16px}.psub h4{flex:1;min-width:0;text-align:left;margin:0;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}.psub .ct{font-size:12px;color:var(--ink-3)}
 .pw{position:relative}.pw+.pw .crow::before{content:"";position:absolute;left:72px;right:0;top:0;height:1px;background:var(--line)}
+.sec.web .sech .btn{height:32px;padding:0 12px;flex:none}
+.wsub{margin:-4px 2px 10px;font-size:13px;color:var(--ink-3)}
+.wload{padding:16px;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wfind{display:flex;align-items:center;gap:10px;width:100%;padding:14px;margin-top:14px;text-align:left;font-weight:600}.wfind span{flex:1;min-width:0}
+.rlist.dim{opacity:.55}
+.wlinks{display:grid;gap:8px;margin-top:16px}
+.wcredit{font-size:12px}
+.spin svg,svg.spin{animation:wspin 1s linear infinite}@keyframes wspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin svg,svg.spin{animation:none}}
+.rlist{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -1502,6 +1513,7 @@ function normalize(raw, {freshIds=false}={}){
   }
   if(d.kitchen!=null){ if(typeof d.kitchen!=='object'||Array.isArray(d.kitchen)) d.kitchen={}; else for(const [k,v] of Object.entries(d.kitchen)) if(!v||typeof v!=='object'||(v.s!=='have'&&v.s!=='need')||!isDay(v.d)) delete d.kitchen[k]; }
   if(d.tools!=null){ if(Array.isArray(d.tools)) d.tools=[...new Set(d.tools.map(x=>str(x,40)).filter(Boolean))].slice(0,100); else delete d.tools; }
+  if(d.rweb!=null){ if(typeof d.rweb!=='object'||Array.isArray(d.rweb)) d.rweb={}; else for(const [k,v] of Object.entries(d.rweb)) if(!/^m\d{1,9}$/.test(k)||!v||typeof v!=='object'||typeof v.n!=='string') delete d.rweb[k]; }
   if(d.rsaved!=null) d.rsaved = Array.isArray(d.rsaved) ? [...new Set(d.rsaved.filter(x=>typeof x==='string'&&x&&x.length<=40))].slice(0,200) : [];
   if(d.budget!=null) d.budget = num(d.budget,1,9999,null);
   return d;
@@ -1938,7 +1950,7 @@ function bindScreen(){
   }
   const rq=$('#rq');
   if(rq){ rq.addEventListener('input', ()=>{ U.rq=rq.value; $('#rqx').hidden=!rq.value; const b=$('#body'); b.classList.add('static'); b.innerHTML=bodyRecipes(); });
-    $('#rform').addEventListener('submit', e=>{ e.preventDefault(); rq.blur(); }); }
+    $('#rform').addEventListener('submit', e=>{ e.preventDefault(); rq.blur(); webSearch(rq.value); }); }
 }
 
 /* ================= item sheet ================= */
@@ -2220,7 +2232,7 @@ function bodyCatalog(){
   const by = {}; rest.forEach(c=>(by[c.cat]=by[c.cat]||[]).push(c));
   if (U.cs && !q) return h;
   if (U.cs && !items.length) return h;
-  if (pan.length || (!q && !U.cs)) h += `<section class="sec pantry"><div class="sech"><h3>In your pantry</h3><span class="ct num">${pan.length}</span></div>${pan.length?`<div class="group">${pan.map(c=>crowHTML(c,true)).join('')}</div>`:`<div class="empty card" style="padding:18px"><p style="margin:0">Nothing here yet. Tap <b>+ Pantry</b> on things you have at home, and <b>Remove</b> when they run out.</p></div>`}</section>`;
+  if (pan.length || (!q && !U.cs)) h += `<section class="sec pantry"><div class="sech"><h3>In your pantry</h3><span class="ct num">${pan.length}</span></div>${pan.length?panGroups(pan):`<div class="empty card" style="padding:18px"><p style="margin:0">Nothing here yet. Tap <b>+ Pantry</b> on things you have at home, and <b>Remove</b> when they run out.</p></div>`}</section>`;
   if (!q && !U.cs) h += toolsSec();
   if (rest.length) h += `<div class="sech" style="margin:24px 2px 0"><h3>Bought before</h3><span class="ct num">${rest.length}</span></div>`;
   if (!items.length) return h + (q?`<div class="empty"><div class="art-lg">${ART.search}</div><h4>Nothing in your catalog matches</h4><p>Tap “Search ${esc(S.store)}” above to find it and add it.</p></div>`:'');
@@ -2229,6 +2241,11 @@ function bodyCatalog(){
     h += `${catSec('c-'+k, CEMO[k], n, by[k].length, by[k].map(c=>crowHTML(c)).join(''), `var(--cat-${k})`, '', !!(U.cq||'').trim())}`; });
   h += `<p class="hint">${ic('info','sm')}<span>Tap <b>+ Pantry</b> when you have something at home and <b>Remove</b> when it runs out. Recipes count only what’s in your pantry. Tap an item to choose its product, or swipe left to forget it.</span></p>`;
   return h;
+}
+// Pantry items split into store sections (Produce, Dairy, Pantry…), in the same order as the rest of the app.
+function panGroups(pan){
+  const g={}; pan.forEach(c=>(g[c.cat]=g[c.cat]||[]).push(c));
+  return CATS.filter(([k])=>g[k]).map(([k,n])=>`<div class="psub" style="--cc:var(--cat-${k})"><span class="emo" aria-hidden="true">${CEMO[k]||''}</span><h4>${esc(n)}</h4><span class="ct num">${g[k].length}</span></div><div class="group">${g[k].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>crowHTML(c,true)).join('')}</div>`).join('');
 }
 // inPan: a row in the "In your pantry" section. It has no swipe or Edit delete there, so removing it from the pantry can't forget the item by mistake.
 function crowHTML(c, inPan=false){
@@ -2471,45 +2488,48 @@ const ING = {};   // compiled ingredient matchers, by key
 for(const [k,[n,cat,words,fl]] of Object.entries(GI)){
   const ex=[], parts=[];
   for(const w of String(words).split('|').map(s=>s.trim()).filter(Boolean)){ if(w[0]==='=') ex.push(key(w.slice(1))); else parts.push(key(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')); }
-  ING[k] = {k, n, cat, b:fl==='b', ex, re: parts.length ? new RegExp('(^|[^a-z])(' + parts.join('|') + ')(s|es)?([^a-z]|$)') : null};
+  ING[k] = {k, n, cat, b:fl==='b', ex, re: parts.length ? new RegExp('(^|[^a-z])(' + parts.sort((a,b)=>b.length-a.length).join('|') + ')(s|es)?([^a-z]|$)') : null};
 }
 // Pantry basics and the main ingredients you can tap to filter by
 const MAINS = [['Chicken',['chicken','tenders']],['Bacon',['bacon']],['Meatballs',['meatballs']],['Ramen',['ramen']],['Spaghetti',['spaghetti']],['Tortillas',['tortilla']],['Pancakes',['pancake']],['Naan',['naan']],['Eggs',['egg']],['Bread',['bread','frbread','texas','rolls']],['Pasta',['spaghetti','fettuccine','mac']],['Cheese',['cheese','mozz','provolone','parm']],['Tea',['tea']]];
 // does an item (its name, plus the product chosen for it) count as this ingredient?
-const ingHit = (g, hay) => { const parts=hay.split(' | '); return g.ex.includes(parts[0]) || (!!g.re && g.re.test(hay)); };
+// A word only counts when it's the food itself: "chicken broth" isn't chicken, "peanut butter" isn't butter, "tortilla chips" aren't tortillas.
+const NEXTBAD = new Set('chip chips broth stock soup bouillon seasoning seasonings flavor flavored flavour powder crackers cracker crumbs cereal candy cookie cookies dip spread treat treats food noodle noodles nugget nuggets tender tenders strip strips finger fingers patty patties salad bar bars bites bits sauce paste vinegar cake cakes krispies chocolate'.split(' '));
+const PREVBAD = new Set('peanut almond cashew sunflower apple cocoa shea body oat soy coconut ice dog cat'.split(' '));
+function goodHit(re, text){
+  const r=new RegExp(re.source,'g'); let m;
+  while((m=r.exec(text))){
+    const s=m.index+m[1].length, e=m.index+m[0].length-m[4].length;
+    const nx=(text.slice(e).match(/^[^a-z]*([a-z]+)/)||[])[1], pv=(text.slice(0,s).match(/([a-z]+)[^a-z]*$/)||[])[1];
+    if(!(nx&&NEXTBAD.has(nx)) && !(pv&&PREVBAD.has(pv))) return true;
+    r.lastIndex=Math.max(e, m.index+1);
+  }
+  return false;
+}
+const ingHit = (g, hay) => { const parts=hay.split(' | '); return g.ex.includes(parts[0]) || (!!g.re && parts.some(p=>goodHit(g.re,p))); };
 const hayOf = name => { const p=P(choice(name)); return key(name) + (p ? ' | ' + key(cleanName(p)) : ''); };
 // What you have = what's in your Pantry (catalog items marked as on hand). The list only tells us what's coming.
 function haveIdx(){
   const pantry=[], done=[], open=[];
-  for(const c of Object.values(S.cat)) if(c.have) pantry.push(hayOf(c.name));
+  const pn=[];
+  for(const c of Object.values(S.cat)) if(c.have && c.cat!=='household'){ pantry.push(hayOf(c.name)); pn.push(c.name); }
   for(const i of S.list) (i.done?done:open).push(hayOf(i.name));
-  return {pantry, done, open};
+  return {pantry, pn, done, open};
 }
 const kitchen = () => (S.kitchen && typeof S.kitchen==='object' && !Array.isArray(S.kitchen)) ? S.kitchen : {};
 // the catalog item that stands for an ingredient: the one you buy most
 const bestCat = g => Object.values(S.cat).filter(c=>ingHit(g, hayOf(c.name))).sort((a,b)=>(b.count||0)-(a.count||0))[0] || null;
-// Taps from the first Recipes version were kept in S.kitchen. On your next pantry change they move into the Pantry, so nothing you told us is lost.
-function foldKitchen(){
-  const k=S.kitchen; if(!k || typeof k!=='object' || Array.isArray(k)) return;
-  for(const [gk,v] of Object.entries(k)){
-    if(!v || v.s!=='have') continue;
-    const g=ING[gk];
-    if(g && !g.b){ const c=bestCat(g) || catFor(g.n, g.cat); if(!c.have) c.have = isDay(v.d) ? v.d : isoDay(0); }
-    delete k[gk];
-  }
-  if(!Object.keys(k).length) delete S.kitchen;
-}
+// Taps from the first Recipes version stay saved in S.kitchen, untouched, but no longer count: only the Pantry does.
+function foldKitchen(){ }
 // 'have' | 'list' | 'need'
 function ingStatus(g, hv){
-  const kc=kitchen()[g.k];
-  if(hv.pantry.some(h=>ingHit(g,h))) return 'have';
-  if(kc && kc.s==='have') return 'have';                       // not moved into the Pantry yet
-  if(g.b && !(kc && kc.s==='need')) return 'have';             // salt, pepper, oil, water: on hand unless you say not
+  if(hv.pantry.some(h=>ingHit(g,h))) return 'have';            // only your Pantry counts
+  if(g.k==='water') return 'have';
   if(hv.open.some(h=>ingHit(g,h)) || hv.done.some(h=>ingHit(g,h))) return 'list';
   return 'need';
 }
 function rEval(r, hv){
-  const rows = r.ing.map(([k,q,f])=>({g:ING[k], q:q||'', o:f==='o'})).filter(x=>x.g).map(x=>({...x, s:ingStatus(x.g,hv)}));
+  const rows = r.ing.map(([k,q,f])=>({g:ING[k], q:q||'', o:f==='o'})).filter(x=>x.g).map(x=>{ const s=ingStatus(x.g,hv), i=s==='have'?hv.pantry.findIndex(h=>ingHit(x.g,h)):-1; return {...x, s, from:i>=0?hv.pn[i]:''}; });
   const req = rows.filter(x=>!x.o);
   return {r, rows, req, tmiss:(r.tools||[]).filter(a=>!toolOk(a)), miss:req.filter(x=>x.s!=='have'), need:req.filter(x=>x.s==='need'), score:req.filter(x=>x.s==='have'&&!x.g.b).length};
 }
@@ -2532,7 +2552,7 @@ function rcard(e){
   return `<button class="rcard" data-act="recipe" data-id="${r.id}">${recipePic(r,'rpic')}<span class="rtx"><b>${esc(r.name)}</b><small class="num">${r.time} min · Serves ${r.serves}${sv?' · ♥ Saved':''}</small>${st}</span>${ic('right','sm')}</button>`;
 }
 function screenRecipes(){
-  return deco('recipes') + topBar('Recipes', {left:'<span style="width:40px"></span>', right:'<span style="width:40px"></span>'})
+  return deco('recipes') + topBar('Recipes', {left:'<span style="width:40px"></span>', right:`<button class="ibtn" data-act="rrefresh" aria-label="Refresh recipes">${ic('refresh')}</button>`})
    + `<div class="pad"><div class="titleblk"><h1 class="big">Recipes</h1><p class="lede">Meals you can make from what you already buy.</p></div>
      <form class="srch" id="rform" role="search">${ic('search')}<label class="vh" for="rq">Search recipes</label><input id="rq" value="${esc(U.rq)}" placeholder="Recipe or ingredient, like chicken" enterkeyhint="search" autocomplete="off"><button type="button" class="x" id="rqx" data-act="rqclear" aria-label="Clear" ${U.rq?'':'hidden'}>${ic('x','sm')}</button></form>
      </div><div class="pad" id="body">${bodyRecipes()}</div>`;
@@ -2550,22 +2570,25 @@ function bodyRecipes(){
   let h = mainChips();
   if(q || U.rtag || U.rfor){
     const list = ev.filter(e=>rMatch(e.r,q) && rTag(e.r,U.rtag) && (!U.rfor || rUses(e.r,U.rfor))).sort(ready);
-    h += `<div class="lbl">${list.length} recipe${list.length===1?'':'s'}${U.rtag?' with '+esc(U.rtag.toLowerCase()):''}<span class="sp"></span></div>`;
-    if(list.length) return h + `<div class="rlist">${list.map(rcard).join('')}</div>`;
+    if(list.length) h += `<div class="lbl">${list.length} recipe${list.length===1?'':'s'}${U.rtag?' with '+esc(U.rtag.toLowerCase()):''}<span class="sp"></span></div>`;
+    if(list.length) return h + `<div class="rlist">${list.map(rcard).join('')}</div>` + (q?webSearchSec(q):'');
+    if(q && W.q===q && (W.qbusy || (W.qlist && W.qlist.length))) return h + webSearchSec(q);   // found on recipe sites
     const what = U.rq.trim() || U.rtag || U.rfor || '';
-    return h + `<div class="empty card"><div class="art-lg">${ART.search}</div><h4>No recipes${what?` with “${esc(what)}”`:''} yet</h4><p>We have ${RECIPES.length} built-in recipes. Try another ingredient, or look for more online.</p><div class="rbtns"><button class="btn soft sm" data-act="rclear">Show all recipes</button>${what?`<a class="btn plain sm" href="https://www.google.com/search?q=${encodeURIComponent(what+' recipe')}" target="_blank" rel="noopener">${ic('ext','sm')} More online</a>`:''}</div></div>`;
+    return h + (q?webSearchSec(q):'') + `<div class="empty card"><div class="art-lg">${ART.search}</div><h4>No recipes${what?` with “${esc(what)}”`:''} yet</h4><p>We have ${RECIPES.length} built-in recipes. Try another ingredient, or look for more online.</p><div class="rbtns"><button class="btn soft sm" data-act="rclear">Show all recipes</button>${what?`<a class="btn plain sm" href="https://www.google.com/search?q=${encodeURIComponent(what+' recipe')}" target="_blank" rel="noopener">${ic('ext','sm')} More online</a>`:''}</div></div>`;
   }
   const saved = ev.filter(e=>isSaved(e.r.id));
   const rd = ev.filter(e=>!e.miss.length && !e.tmiss.length && e.score>0).sort(ready);
   const near = ev.filter(e=>!e.tmiss.length && e.miss.length>=1 && e.miss.length<=2 && e.score>0).sort(ready);
   const used = new Set([...rd,...near].map(e=>e.r.id));
-  if(saved.length) h += rsec('Saved', saved.length, saved);
+  const wsaved = webSaved();
+  if(saved.length || wsaved.length) h += `<section class="sec"><div class="sech"><h3>Saved</h3><span class="ct">${saved.length+wsaved.length}</span></div><div class="rlist">${saved.map(rcard).join('')}${wsaved.map(wcardSaved).join('')}</div></section>`;
   if(rd.length) h += rsec('Ready to cook', 'You have everything', rd);
   if(near.length) h += rsec('Missing 1–2 things', near.length, near);
-  if(!rd.length && !near.length) h += `<div class="empty card" style="margin-top:18px"><div class="art-lg">${ART.basket}</div><h4>Nothing’s ready to cook yet</h4><p>Add what’s in your kitchen to your Pantry, and recipes you can make show up here. You can also open a recipe and tap what you have.</p><button class="btn soft sm" data-act="tab" data-t="catalog">${ic('box','sm')} Open Pantry</button></div>`;
+  if(!rd.length && !near.length) h += `<div class="empty card" style="margin-top:18px"><div class="art-lg">${ART.basket}</div><h4>Nothing’s ready to cook yet</h4><p>Add what’s in your kitchen to your Pantry, and recipes you can make show up here. What you buy goes there when you finish a trip.</p><button class="btn soft sm" data-act="tab" data-t="catalog">${ic('box','sm')} Open Pantry</button></div>`;
+  h += webSec();
   const more = ev.filter(e=>!used.has(e.r.id)).sort(ready);
   if(more.length) h += rsec(rd.length||near.length?'More recipes':'All recipes', more.length, more);
-  h += `<p class="hint">${ic('info','sm')}<span>“Have” means it’s in your Pantry. Salt, pepper, oil and water count as on hand unless you tap them in a recipe.</span></p>`;
+  h += `<p class="hint">${ic('info','sm')}<span>Only what’s in your Pantry counts as “Have”, so add salt, oil and other basics there too. What you buy goes into your Pantry when you finish a trip.</span></p>`;
   return h;
 }
 function recipeSheet(arg){
@@ -2575,8 +2598,8 @@ function recipeSheet(arg){
   let b = `<div class="rhero">${recipePic(r,'rbig')}</div>
     <div class="rmeta"><span>${ic('clock','sm')}<span class="num">${r.time} min</span></span><span>${ic('bowl','sm')}Serves <span class="num">${r.serves}</span></span><span class="sp"></span><button class="btn sm ${sv?'soft':'plain'} rsave" data-act="rsave" data-id="${r.id}" aria-pressed="${sv}">${ic('heart','sm'+(sv?' fill':''))} ${sv?'Saved':'Save'}</button></div>`;
   b += `<div class="lbl">Ingredients<span class="sp"></span><span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">You have ${nHave} of ${e.req.length}</span></div>
-    <div class="ings card">${e.rows.map(x=>`<button class="ingr ${x.s}" data-act="ingtap" data-id="${r.id}" data-k="${x.g.k}" aria-label="${esc(x.g.n)}: ${x.s==='have'?'you have it':x.s==='list'?'on your list':'you need it'}. Tap to change."><span class="dot" aria-hidden="true">${x.s==='have'?ic('check','sm'):x.s==='list'?ic('list','sm'):ic('plus','sm')}</span><span class="tx"><b>${esc(x.g.n)}</b><small>${esc(x.q)}${x.o?' · optional':''}</small></span><span class="pill">${x.s==='have'?'Have':x.s==='list'?'On list':'Need'}</span></button>`).join('')}</div>
-    <p class="hint">${ic('info','sm')}<span>Tap an ingredient to add it to your Pantry, or tap again to take it out. Every recipe uses your Pantry.</span></p>`;
+    <div class="ings card">${e.rows.map(x=>`<button class="ingr ${x.s}" data-act="ingtap" data-id="${r.id}" data-k="${x.g.k}" aria-label="${esc(x.g.n)}: ${x.s==='have'?'in your pantry. Tap to take it out.':x.s==='list'?'on your list':'you need it. Tap to add it to your list.'}"><span class="dot" aria-hidden="true">${x.s==='have'?ic('check','sm'):x.s==='list'?ic('list','sm'):ic('plus','sm')}</span><span class="tx"><b>${esc(x.g.n)}</b><small>${esc(x.q)}${x.o?' · optional':''}${x.from&&key(x.from)!==key(x.g.n)?` · ${esc(x.from)} in pantry`:''}</small></span><span class="pill">${x.s==='have'?'Have':x.s==='list'?'On list':'Need'}</span></button>`).join('')}</div>
+    <p class="hint">${ic('info','sm')}<span>Tap something you need to add it to your list. When you finish the trip, it goes into your Pantry. Only what’s in your Pantry counts as “Have”.</span></p>`;
   if (r.tools && r.tools.length) b += `<div class="lbl">Tools<span class="sp"></span>${e.tmiss.length?`<span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">Missing ${e.tmiss.length}</span>`:''}</div>
     <div class="ings card">${r.tools.map(a=>{ const ok=toolOk(a), t=a.split('|')[0]; return `<button class="ingr ${ok?'have':'need'}" data-act="tool" data-t="${esc(t)}" aria-label="${esc(toolName(a))}: ${ok?'you have it':'you don’t have it'}. Tap to change."><span class="dot" aria-hidden="true">${ok?ic('check','sm'):ic('x','sm')}</span><span class="tx"><b>${esc(toolName(a))}</b></span><span class="pill">${ok?'Have':'Don’t have'}</span></button>`; }).join('')}</div>
     <p class="hint">${ic('info','sm')}<span>Tap a tool you don’t have. Change all your tools on the Pantry tab.</span></p>`;
@@ -2617,6 +2640,141 @@ document.addEventListener('submit', e=>{
   if(base.some(x=>key(x)===key(t))){ toast(`${label} is already in your kitchen`,{icon:'info'}); return; }
   act(`${label} added to your kitchen`, 'box', ()=>{ const prev=Array.isArray(S.tools)?S.tools.slice():null; S.tools=[...base, t]; return ()=>{ if(prev) S.tools=prev; else delete S.tools; }; });
 });
+
+/* ================= Recipe ideas from recipe sites ================= */
+// Found through our Worker (TheMealDB, which links each recipe to the site it came from). Kept in memory only; saved ones keep a name and photo in S.rweb.
+const W = {busy:false, err:'', list:null, seed:0, sig:'', q:'', qbusy:false, qerr:'', qlist:null, one:new Map(), wait:new Set()};
+const isWeb = id => /^m\d{1,9}$/.test(String(id||''));
+const okUrl = u => typeof u==='string' && /^https?:\/\/[^\s"'<>]+$/.test(u) ? u : '';
+const hostOf = u => { try{ return new URL(u).hostname.replace(/^www\./,''); }catch(_){ return ''; } };
+// words that describe an item but aren't the food itself
+const WSTOP = new Set('fresh large small medium jumbo organic frozen boneless skinless shredded sliced diced chopped minced whole lean ground extra virgin reduced fat low free natural original classic family size pack value of and the with in a fl oz lb lbs ct count'.split(' '));
+const wsing = w => w.length>3 ? w.replace(/ies$/,'y').replace(/(oes|ches|shes|sses|xes)$/,m=>m.slice(0,-2)).replace(/([^s])s$/,'$1') : w;
+const wordsOf = t => key(t).replace(/[^a-z ]+/g,' ').split(' ').filter(w=>w && !WSTOP.has(w)).map(wsing);
+const WRE = new Map();
+const wordRe = w => { if(!WRE.has(w)) WRE.set(w, new RegExp('(^|[^a-z])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(s|es)?([^a-z]|$)')); return WRE.get(w); };
+// Does this pantry or list item (its name, or the product picked for it) stand for this recipe ingredient?
+function itemFits(ing, hay){
+  const t=key(ing), iw=wordsOf(t); if(!iw.length) return false;
+  const ih=iw[iw.length-1];
+  return hay.split(' | ').some(part=>{ const pw=wordsOf(part); if(!pw.length) return false;
+    return goodHit(wordRe(ih), part) || goodHit(wordRe(pw[pw.length-1]), t); });
+}
+function webEval(m){
+  const hv=haveIdx();
+  const rows=(m.ing||[]).map(x=>{ const n=String(x.n||''), t=key(n);
+    if(/^(water|cold water|hot water|warm water|boiling water|ice)$/.test(t)) return {n, q:x.q||'', s:'have', from:''};
+    const i=hv.pantry.findIndex(h=>itemFits(n,h)); if(i>=0) return {n, q:x.q||'', s:'have', from:hv.pn[i]};
+    return {n, q:x.q||'', s:[...hv.open,...hv.done].some(h=>itemFits(n,h))?'list':'need', from:''}; });
+  const tools=inferTools((m.steps||[]).join(' ')), tmiss=tools.filter(a=>!toolOk(a));
+  return {m, rows, have:rows.filter(x=>x.s==='have').length, need:rows.filter(x=>x.s==='need'), miss:rows.filter(x=>x.s!=='have'), tools, tmiss};
+}
+// Which tools the steps call for, from their wording
+function inferTools(text){
+  const t=key(text), out=[];
+  if(/\b(oven|bake|baked|baking|roast|roasted|broil|preheat)\b/.test(t)) out.push('oven');
+  if(/\b(skillet|frying pan|saucepan|wok|simmer|boil|boiling|fry|fried|saut[eé]|stir.fry|sear)\b/.test(t)) out.push('stove');
+  if(/\b(blender|blend|food processor|puree|purée)\b/.test(t)) out.push('blender');
+  if(/\b(grill|grilled|barbecue|bbq)\b/.test(t) && !/\bgrill pan\b/.test(t)) out.push('grill');
+  if(/\bslow cooker\b|\bcrock.?pot\b/.test(t)) out.push('slowcooker');
+  if(/\bair fryer\b/.test(t)) out.push('airfryer');
+  if(/\bmicrowave\b/.test(t) && !out.length) out.push('microwave');
+  return out;
+}
+// What to look for: what's in your Pantry first, then what you buy most. Refresh moves on to other items.
+function webTerms(){
+  const skip=/^(salt|pepper|black pepper|water|sugar|oil|cooking oil|vegetable oil|olive oil|butter|ice)$/;
+  const pan=Object.values(S.cat).filter(c=>c.have && c.cat!=='household' && !skip.test(key(c.name))).sort((a,b)=>String(b.have).localeCompare(String(a.have))||a.name.localeCompare(b.name)).map(c=>c.name);
+  const buy=Object.values(S.cat).filter(c=>!c.have && c.count && !['household','drinks','snacks'].includes(c.cat) && !skip.test(key(c.name))).sort((a,b)=>(b.count||0)-(a.count||0)).map(c=>c.name);
+  const pool=[...new Set([...pan, ...(pan.length<4?buy.slice(0,6-pan.length):[])].map(n=>wordsOf(n).join(' ')).filter(Boolean))];
+  if(pool.length<=4) return pool;
+  const off=(W.seed*3)%pool.length; return [...pool.slice(off), ...pool.slice(0,off)].slice(0,5);
+}
+async function loadIdeas(){
+  const terms=webTerms(), sig=terms.join(',')+'#'+W.seed;
+  if(W.busy || (W.list && W.sig===sig)) return;
+  W.busy=true; W.err=''; W.sig=sig; redrawRecipes();
+  try{ const r=await api('/recipes/ideas',{i:terms.join(','), seed:W.seed, n:8}); W.list=(r.meals||[]).filter(m=>m&&isWeb(m.id)); W.list.forEach(m=>W.one.set(m.id,m)); }
+  catch(e){ W.err=e.message||'Couldn’t reach the recipe sites.'; W.list=W.list||[]; }
+  W.busy=false; redrawRecipes();
+}
+async function webSearch(q){
+  q=String(q||'').trim(); if(q.length<2 || W.qbusy) return;
+  W.q=key(q); W.qbusy=true; W.qerr=''; W.qlist=null; redrawRecipes();
+  try{ const r=await api('/recipes/search',{q}); W.qlist=(r.meals||[]).filter(m=>m&&isWeb(m.id)); W.qlist.forEach(m=>W.one.set(m.id,m)); }
+  catch(e){ W.qerr=e.message||'Couldn’t reach the recipe sites.'; W.qlist=[]; }
+  W.qbusy=false; redrawRecipes();
+}
+async function loadOne(id){
+  if(W.one.has(id) || W.wait.has(id)) return; W.wait.add(id);
+  try{ const m=await api('/recipes/one',{id}); if(m&&isWeb(m.id)) W.one.set(id,m); }catch(e){ W.one.set(id,{id, err:e.message||'Couldn’t load that recipe.'}); }
+  W.wait.delete(id); refreshSheet();
+}
+function redrawRecipes(){ if(U.tab!=='recipes') return; const b=$('#body'); if(!b) return; const y=$('#scroll').scrollTop; b.classList.add('static'); b.innerHTML=bodyRecipes(); $('#scroll').scrollTop=y; }
+const webPic = (m, cls) => okUrl(m.img) ? `<span class="${cls} ph">${imgTag(m.img+(cls==='rbig'?'':'/small'), m.name||m.n||'', 'other', cls!=='rbig')}</span>` : `<span class="${cls} rart" style="--rc:var(--cat-other)" aria-hidden="true"><i>🍽️</i></span>`;
+function wcard(m){
+  const e=webEval(m), sv=isSaved(m.id), n=e.rows.length;
+  const st = e.tmiss.length ? `<span class="rst">Needs ${e.tmiss.map(a=>esc(toolName(a).toLowerCase())).join(', ')}</span>`
+    : !e.miss.length ? `<span class="rst ok">${ic('check','sm')}You have everything</span>`
+    : `<span class="rst ${e.need.length?'':'lst'}">You have ${e.have} of ${n}${e.need.length?` · need ${e.need.slice(0,2).map(x=>esc(x.n.toLowerCase())).join(', ')}${e.need.length>2?` +${e.need.length-2}`:''}`:''}</span>`;
+  const meta=[m.cat, hostOf(m.src)].filter(Boolean).map(esc).join(' · ');
+  return `<button class="rcard" data-act="wrecipe" data-id="${esc(m.id)}">${webPic(m,'rpic')}<span class="rtx"><b>${esc(m.name)}</b><small>${meta}${sv?`${meta?' · ':''}♥ Saved`:''}</small>${st}</span>${ic('right','sm')}</button>`;
+}
+const rweb = () => (S.rweb && typeof S.rweb==='object' && !Array.isArray(S.rweb)) ? S.rweb : {};
+const webSaved = () => (Array.isArray(S.rsaved)?S.rsaved:[]).filter(id=>isWeb(id) && rweb()[id]).map(id=>({id, ...rweb()[id]}));
+function wcardSaved(x){ const m=W.one.get(x.id); if(m && !m.err) return wcard(m);
+  return `<button class="rcard" data-act="wrecipe" data-id="${esc(x.id)}">${webPic({img:x.img, n:x.n},'rpic')}<span class="rtx"><b>${esc(x.n)}</b><small>From a recipe site · ♥ Saved</small><span class="rst lst">Tap to see the steps</span></span>${ic('right','sm')}</button>`; }
+const byFit = (a,b) => (a.tmiss.length-b.tmiss.length) || (a.need.length-b.need.length) || (b.have-a.have);
+function webSec(){
+  if(U.tab==='recipes' && !W.busy && (!W.list || W.sig!==webTerms().join(',')+'#'+W.seed)) setTimeout(loadIdeas, 0);
+  const pan=Object.values(S.cat).some(c=>c.have);
+  const head=`<div class="sech"><h3>From recipe sites</h3><span class="sp"></span><button class="btn plain sm" data-act="rrefresh" ${W.busy?'disabled':''}>${ic('refresh','sm')} New ideas</button></div><p class="wsub">${pan?'Picked for what’s in your Pantry':'Picked from what you buy most'}. Tap one for the full steps.</p>`;
+  let inner;
+  if(W.busy && !(W.list&&W.list.length)) inner=`<div class="card wload">${ic('refresh','sm spin')} Finding recipes you might like…</div>`;
+  else if(W.err && !(W.list&&W.list.length)) inner=`<div class="card wload">${esc(W.err)} <button class="lnk" data-act="rrefresh">Try again</button></div>`;
+  else if(!W.list || !W.list.length) inner=W.list?`<div class="card wload">No ideas found this time. Tap <b>New ideas</b> to try other things in your pantry.</div>`:'';
+  else { const ev=W.list.map(webEval).sort(byFit); inner=`<div class="rlist ${W.busy?'dim':''}">${ev.map(e=>wcard(e.m)).join('')}</div>`; }
+  return `<section class="sec web">${head}${inner}</section>`;
+}
+function webSearchSec(q){
+  if(W.q!==q) return `<button class="card wfind" data-act="rweb">${ic('search','sm')}<span>Find “${esc(U.rq.trim())}” on recipe sites</span>${ic('right','sm')}</button>`;
+  let inner;
+  if(W.qbusy) inner=`<div class="card wload">${ic('refresh','sm spin')} Looking on recipe sites…</div>`;
+  else if(W.qerr) inner=`<div class="card wload">${esc(W.qerr)} <button class="lnk" data-act="rweb">Try again</button></div>`;
+  else if(!W.qlist || !W.qlist.length) inner=`<div class="card wload">No recipe-site matches for “${esc(U.rq.trim())}”.</div>`;
+  else inner=`<div class="rlist">${W.qlist.map(webEval).sort(byFit).map(e=>wcard(e.m)).join('')}</div>`;
+  return `<section class="sec web"><div class="sech"><h3>From recipe sites</h3><span class="ct">${W.qlist?W.qlist.length:''}</span></div>${inner}</section>`;
+}
+function webSheet(arg){
+  const id=arg.id, m=W.one.get(id), sv=isSaved(id), x=rweb()[id];
+  if(!m){ loadOne(id); return {title:(x&&x.n)||'Recipe', sub:'', body:`<div class="card wload">${ic('refresh','sm spin')} Loading the recipe…</div>`}; }
+  if(m.err) return {title:(x&&x.n)||'Recipe', sub:'', body:`<div class="card wload">${esc(m.err)} <button class="lnk" data-act="wretry" data-id="${esc(id)}">Try again</button></div>`};
+  const e=webEval(m), steps=U.rsteps[id]||[], src=okUrl(m.src), vid=okUrl(m.video);
+  let b = `<div class="rhero">${webPic(m,'rbig')}</div>
+    <div class="rmeta">${m.cat?`<span>${ic('pot','sm')}${esc(m.cat)}</span>`:''}${m.area&&m.area!=='Unknown'?`<span>${esc(m.area)}</span>`:''}<span class="sp"></span><button class="btn sm ${sv?'soft':'plain'} rsave" data-act="wsave" data-id="${esc(id)}" aria-pressed="${sv}">${ic('heart','sm'+(sv?' fill':''))} ${sv?'Saved':'Save'}</button></div>`;
+  b += `<div class="lbl">Ingredients<span class="sp"></span><span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">You have ${e.have} of ${e.rows.length}</span></div>
+    <div class="ings card">${e.rows.map((r,i)=>`<button class="ingr ${r.s}" data-act="wing" data-id="${esc(id)}" data-i="${i}" aria-label="${esc(r.n)}: ${r.s==='have'?'in your pantry. Tap to take it out.':r.s==='list'?'on your list':'you need it. Tap to add it to your list.'}"><span class="dot" aria-hidden="true">${r.s==='have'?ic('check','sm'):r.s==='list'?ic('list','sm'):ic('plus','sm')}</span><span class="tx"><b>${esc(r.n)}</b><small>${esc(r.q)}${r.from&&key(r.from)!==key(r.n)?` · ${esc(r.from)} in pantry`:''}</small></span><span class="pill">${r.s==='have'?'Have':r.s==='list'?'On list':'Need'}</span></button>`).join('')}</div>
+    <p class="hint">${ic('info','sm')}<span>Tap something you need to add it to your list. When you finish the trip, it goes into your Pantry.</span></p>`;
+  if(e.tools.length) b += `<div class="lbl">Tools<span class="sp"></span>${e.tmiss.length?`<span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">Missing ${e.tmiss.length}</span>`:''}</div>
+    <div class="ings card">${e.tools.map(a=>{ const ok=toolOk(a); return `<button class="ingr ${ok?'have':'need'}" data-act="tool" data-t="${esc(a)}" aria-label="${esc(toolName(a))}: ${ok?'you have it':'you don’t have it'}. Tap to change."><span class="dot" aria-hidden="true">${ok?ic('check','sm'):ic('x','sm')}</span><span class="tx"><b>${esc(toolName(a))}</b></span><span class="pill">${ok?'Have':'Don’t have'}</span></button>`; }).join('')}</div>`;
+  const ns=(m.steps||[]).length;
+  b += `<div class="lbl">Steps<span class="sp"></span>${steps.length?`<span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">${steps.length} of ${ns} done</span>`:''}</div>`;
+  b += ns ? `<ol class="rsteps">${m.steps.map((s,i)=>`<li><button class="rstep ${steps.includes(i)?'done':''}" data-act="rstep" data-id="${esc(id)}" data-i="${i}" aria-pressed="${steps.includes(i)}"><span class="n num">${steps.includes(i)?ic('check','sm'):i+1}</span><span class="tx">${esc(s)}</span></button></li>`).join('')}</ol>`
+    : `<p class="hint">${ic('info','sm')}<span>This recipe has no written steps here.${src?' Open the original below.':''}</span></p>`;
+  if(src||vid) b += `<div class="wlinks">${src?`<a class="btn plain block" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${ic('ext','sm')} Original recipe on ${esc(hostOf(src))}</a>`:''}${vid?`<a class="btn plain block" href="${esc(vid)}" target="_blank" rel="noopener noreferrer">${ic('ext','sm')} Watch the video</a>`:''}</div>`;
+  b += `<p class="hint wcredit">Recipe from TheMealDB${src?` and ${esc(hostOf(src))}`:''}.</p>`;
+  const n=e.need.length;
+  const foot = n ? `<button class="btn primary block" data-act="wadd" data-id="${esc(id)}">${ic('plus')} Add ${n} missing item${n>1?'s':''} to my list</button>`
+    : `<button class="btn soft block" disabled>${ic('check')} ${e.miss.length?'The rest is on your list':'You have everything'}</button>`;
+  return {title:m.name, sub:'', body:b, foot};
+}
+// Adds a recipe-site ingredient to the list: your catalog item for it if you have one (so your favorite product comes along)
+function webAdd(n){
+  const c=Object.values(S.cat).filter(c=>itemFits(n, hayOf(c.name))).sort((a,b)=>(b.count||0)-(a.count||0))[0];
+  const nm=c?c.name:n.replace(/\b\w/,ch=>ch.toUpperCase()), had=S.list.some(i=>key(i.name)===key(nm));
+  const g=Object.values(ING).find(g=>ingHit(g,key(n))), it=addItem(nm,{cat:c?c.cat:g?g.cat:guessCat(nm)});
+  return {it, nm, made: it && !had};
+}
 
 /* ================= History ================= */
 function screenHistory(){
@@ -2720,12 +2878,12 @@ function tourSheet(){
 }
 
 /* ================= sheet engine ================= */
-const SHEETS = {recipe:recipeSheet, linkq:linkSheet, cloud:cloudSheet, meal:mealSheet, item:itemSheet, picker:pickerSheet, detail:detailSheet, stores:storeSheet, menu:menuSheet, clear:clearSheet, finish:finishSheet, switchq:switchSheet, settings:settingsSheet, tour:tourSheet, install:installSheet, add:addSheet};
+const SHEETS = {recipe:recipeSheet, wrecipe:webSheet, linkq:linkSheet, cloud:cloudSheet, meal:mealSheet, item:itemSheet, picker:pickerSheet, detail:detailSheet, stores:storeSheet, menu:menuSheet, clear:clearSheet, finish:finishSheet, switchq:switchSheet, settings:settingsSheet, tour:tourSheet, install:installSheet, add:addSheet};
 const DLG = new Set(['menu','clear','finish','switchq','linkq']);   // small menus and confirmations scale in; content sheets slide up
 let STACK = [];
 function drawSheet(anim){
   const sh=$('#sheet'), top=STACK[STACK.length-1]; if(!top) return;
-  sh.classList.toggle('dlg', DLG.has(top.type)); sh.classList.toggle('tall', top.type==='picker'||top.type==='recipe');
+  sh.classList.toggle('dlg', DLG.has(top.type)); sh.classList.toggle('tall', top.type==='picker'||top.type==='recipe'||top.type==='wrecipe');
   const prevBody = sh.querySelector('.shb'), keep = anim===null && prevBody ? prevBody.scrollTop : 0;
   const v = SHEETS[top.type](top.arg);
   const lead = STACK.length>1 ? `<button class="ibtn" data-act="back" aria-label="Back">${ic('left')}</button>` : '';
@@ -2849,7 +3007,7 @@ function tick(id){
 function finishTrip(store=S.store, {quiet=false}={}){
   const cart=S.list.filter(i=>i.done && (i.at||S.store)===store); if(!cart.length) return null;
   const prev={};
-  const items=cart.map(i=>{ const c=catFor(i.name), id=choice(i.name, store), p=P(id); if(!(key(i.name) in prev)) prev[key(i.name)]={count:c.count, last:c.last}; c.count=(c.count||0)+1; c.last=isoDay(0);
+  const items=cart.map(i=>{ const c=catFor(i.name), id=choice(i.name, store), p=P(id); if(!(key(i.name) in prev)) prev[key(i.name)]={count:c.count, last:c.last, have:c.have}; c.count=(c.count||0)+1; c.last=isoDay(0); c.have=isoDay(0);
     const x={name:i.name, cat:i.cat, note:i.note||'', pick:p?p.name:'', image:p&&p.imageUrl||''}; const v=eff(p); if(id) x.pid=id; if(v!=null) x.price=Math.round(v*i.qty*100)/100; if(i.qty>1) x.qty=i.qty; if(i.unit) x.unit=i.unit; return x; });
   const trip={id:uid(), date:isoDay(0), store, items, total:items.reduce((a,i)=>a+(i.price||0),0)};
   const ix=new Map(cart.map(i=>[i.id,S.list.indexOf(i)])), missed=S.list.filter(i=>i.miss===store).map(i=>i.id);
@@ -2860,11 +3018,11 @@ function finishTrip(store=S.store, {quiet=false}={}){
   if($('#sheet').classList.contains('on')) closeSheet(); else refresh();
   if(store===S.store && !quiet){ $('#scroll').scrollTo({top:0, behavior:REDUCED()?'auto':'smooth'}); if(!REDUCED()) confetti(); }
   const undo=()=>{ S.trips=S.trips.filter(x=>x.id!==trip.id).concat(old);
-    for(const [k,v] of Object.entries(prev)) if(S.cat[k]){ S.cat[k].count=v.count; S.cat[k].last=v.last; }
+    for(const [k,v] of Object.entries(prev)) if(S.cat[k]){ S.cat[k].count=v.count; S.cat[k].last=v.last; if(v.have) S.cat[k].have=v.have; else delete S.cat[k].have; }
     cart.forEach(i=>{ if(!S.list.some(x=>x.id===i.id)) S.list.splice(Math.min(ix.get(i.id),S.list.length),0,i); });
     missed.forEach(id=>{ const x=S.list.find(i=>i.id===id); if(x&&!x.done) x.miss=store; });
     U.lastTrip=null; save(); refresh(); refreshSheet(); toast('The trip is back in your cart',{icon:'refresh'}); };
-  if(!quiet) toast(`Trip saved · ${items.length} item${items.length>1?'s':''}${trip.total?` · ${money(trip.total)}`:''}`,{icon:'clock', undo});
+  if(!quiet) toast(`Trip saved · ${items.length} item${items.length>1?'s':''} in your pantry${trip.total?` · ${money(trip.total)}`:''}`,{icon:'clock', undo});
   return {trip, undo};
 }
 function switchStore(to, loc){
@@ -2908,19 +3066,15 @@ document.addEventListener('click', e=>{
       act(was?'Removed from saved recipes':'Saved to your recipes', 'heart', ()=>{ const prev=Array.isArray(S.rsaved)?S.rsaved.slice():null; S.rsaved = was ? (prev||[]).filter(x=>x!==id) : [id, ...(prev||[])]; return ()=>{ if(prev) S.rsaved=prev; else delete S.rsaved; }; });
       refreshSheet(); break; }
     case 'rstep': { const i=+el.dataset.i, s=U.rsteps[id]=U.rsteps[id]||[], j=s.indexOf(i); if(j>=0) s.splice(j,1); else s.push(i); refreshSheet(); break; }
-    case 'ingtap': { const g=ING[el.dataset.k]; if(!RBY[id]||!g) break; const low=g.n.toLowerCase();
-      if(ingStatus(g, haveIdx())==='have'){
-        act(g.b?`Marked ${low} as needed`:`Took ${low} out of your pantry`, 'box', ()=>{ foldKitchen(); const gone=[];
-          for(const c of Object.values(S.cat)) if(c.have && ingHit(g, hayOf(c.name))){ gone.push([c, c.have]); delete c.have; }
-          let kp; if(g.b){ if(!S.kitchen||typeof S.kitchen!=='object'||Array.isArray(S.kitchen)) S.kitchen={}; kp=S.kitchen[g.k]; S.kitchen[g.k]={s:'need', d:isoDay(0)}; }
-          return ()=>{ gone.forEach(([c,v])=>{ c.have=v; }); if(g.b && S.kitchen){ if(kp) S.kitchen[g.k]=kp; else delete S.kitchen[g.k]; } }; });
-      } else {
-        act(`Added ${low} to your pantry`, 'box', ()=>{ foldKitchen();
-          if(g.b){ const kp=kitchen()[g.k]; if(S.kitchen) delete S.kitchen[g.k]; return ()=>{ if(kp){ if(!S.kitchen||typeof S.kitchen!=='object') S.kitchen={}; S.kitchen[g.k]=kp; } }; }
-          let c=bestCat(g), made=false; if(!c){ c=catFor(g.n, g.cat); made=true; }
-          const prev=c.have; c.have=isoDay(0);
-          return ()=>{ if(made) delete S.cat[key(c.name)]; else if(prev) c.have=prev; else delete c.have; }; });
-      }
+    case 'ingtap': { const g=ING[el.dataset.k]; if(!RBY[id]||!g) break; const low=g.n.toLowerCase(), st=ingStatus(g, haveIdx());
+      if(st==='have'){
+        if(g.k==='water'){ toast('Water always counts as on hand',{icon:'info', mini:true}); break; }
+        act(`Took ${low} out of your pantry`, 'box', ()=>{ const gone=[];
+          for(const c of Object.values(S.cat)) if(c.have && c.cat!=='household' && ingHit(g, hayOf(c.name))){ gone.push([c, c.have]); delete c.have; }
+          return ()=>{ gone.forEach(([c,v])=>{ c.have=v; }); }; });
+      } else if(st==='list'){ toast(`${g.n} is already on your list`,{icon:'list', mini:true}); break; }
+      else { const c=bestCat(g), nm=c?c.name:g.n, had=S.list.some(i=>key(i.name)===key(nm)), it=addItem(nm,{cat:c?c.cat:g.cat}); refresh();
+        if(it) toast(`Added ${nm.toLowerCase()} to your list`,{icon:'cart', undo: had?null:()=>{ S.list=S.list.filter(x=>x.id!==it.id); save(); refresh(); refreshSheet(); toast('Undone',{icon:'refresh'}); }}); }
       refreshSheet(); break; }
     case 'pant': { const k0=key(name); if(!S.cat[k0]) break; const was=!!S.cat[k0].have;
       act(was?`Took ${S.cat[k0].name} out of your pantry`:`${S.cat[k0].name} is in your pantry`, 'box', ()=>{ foldKitchen(); const c=S.cat[k0]; const prev=c.have; if(was) delete c.have; else c.have=isoDay(0); return ()=>{ const cc=S.cat[k0]; if(!cc) return; if(prev) cc.have=prev; else delete cc.have; }; });
@@ -2932,6 +3086,29 @@ document.addEventListener('click', e=>{
       act(had ? (TOOLN[t]?`Noted: no ${nm.toLowerCase()}`:`Removed ${nm}`) : `${nm} added to your kitchen`, 'box', ()=>{ const prev=Array.isArray(S.tools)?S.tools.slice():null; S.tools = had ? base.filter(x=>x!==t) : [...base, t]; return ()=>{ if(prev) S.tools=prev; else delete S.tools; }; });
       refreshSheet(); break; }
     case 'radd': { const r=RBY[id]; if(!r) break; const made=addMissing(r); refresh(); refreshSheet();
+      if(!made.length){ toast('Already on your list',{icon:'info'}); break; }
+      toast(`Added ${made.length} item${made.length>1?'s':''} to your list`,{icon:'cart', undo:()=>{ S.list=S.list.filter(x=>!made.includes(x.id)); save(); refresh(); refreshSheet(); toast('Undone',{icon:'refresh'}); }}); break; }
+    case 'rrefresh': { W.seed++; W.list=null; W.sig=''; U.rsteps={}; if(W.q && U.rq.trim()){ W.q=''; webSearch(U.rq); } refresh(); loadIdeas(); toast('Recipes refreshed with your latest Pantry',{icon:'refresh', mini:true}); break; }
+    case 'rweb': webSearch(U.rq); break;
+    case 'wrecipe': openSheet('wrecipe',{id}, $('#sheet').classList.contains('on')); break;
+    case 'wretry': W.one.delete(id); refreshSheet(); break;
+    case 'wsave': { const m=W.one.get(id); if(!m||m.err) break; const was=isSaved(id);
+      act(was?'Removed from saved recipes':'Saved to your recipes', 'heart', ()=>{ const prev=Array.isArray(S.rsaved)?S.rsaved.slice():null, pw=S.rweb?JSON.parse(JSON.stringify(S.rweb)):null;
+        S.rsaved = was ? (prev||[]).filter(x=>x!==id) : [id, ...(prev||[])];
+        if(!S.rweb||typeof S.rweb!=='object'||Array.isArray(S.rweb)) S.rweb={};
+        if(was) delete S.rweb[id]; else S.rweb[id]={n:String(m.name).slice(0,100), img:okUrl(m.img), d:isoDay(0)};
+        return ()=>{ if(prev) S.rsaved=prev; else delete S.rsaved; if(pw) S.rweb=pw; else delete S.rweb; }; });
+      refreshSheet(); break; }
+    case 'wing': { const m=W.one.get(id); if(!m||m.err) break; const r=webEval(m).rows[+el.dataset.i]; if(!r) break;
+      if(r.s==='have'){ if(!r.from){ toast('Water always counts as on hand',{icon:'info', mini:true}); break; }
+        const c=S.cat[key(r.from)]; if(!c) break;
+        act(`Took ${c.name.toLowerCase()} out of your pantry`, 'box', ()=>{ const v=c.have; delete c.have; return ()=>{ c.have=v; }; }); }
+      else if(r.s==='list') toast(`${r.n} is already on your list`,{icon:'list', mini:true});
+      else { const a=webAdd(r.n); refresh(); if(a.it) toast(`Added ${a.nm.toLowerCase()} to your list`,{icon:'cart', undo: a.made?()=>{ S.list=S.list.filter(x=>x.id!==a.it.id); save(); refresh(); refreshSheet(); toast('Undone',{icon:'refresh'}); }:null}); }
+      refreshSheet(); break; }
+    case 'wadd': { const m=W.one.get(id); if(!m||m.err) break; const made=[];
+      for(const r of webEval(m).need){ const a=webAdd(r.n); if(a.made) made.push(a.it.id); }
+      refresh(); refreshSheet();
       if(!made.length){ toast('Already on your list',{icon:'info'}); break; }
       toast(`Added ${made.length} item${made.length>1?'s':''} to your list`,{icon:'cart', undo:()=>{ S.list=S.list.filter(x=>!made.includes(x.id)); save(); refresh(); refreshSheet(); toast('Undone',{icon:'refresh'}); }}); break; }
     case 'tab': go(el.dataset.t); break;

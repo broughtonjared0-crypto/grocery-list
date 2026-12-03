@@ -68,13 +68,16 @@ export default {
     try {
       if (isSync) return await syncRoute(req, url, env, allowed);
       switch (url.pathname) {
-        case '/api': return json({ ok: true, routes: ['/stores?zip=', '/search?q=&locationId=', '/img?u='] }, 200, allowed);
+        case '/api': return json({ ok: true, routes: ['/stores?zip=', '/search?q=&locationId=', '/img?u=', '/recipes/ideas?i=', '/recipes/search?q=', '/recipes/one?id='] }, 200, allowed);
         case '/stores': return await stores(url, env, ctx, allowed);
         case '/search': return await search(url, env, ctx, allowed);
         case '/product': return await product(url, env, ctx, allowed);
         case '/off/search': return await offSearch(url, env, ctx, allowed);
         case '/off/product': return await offProduct(url, env, ctx, allowed);
         case '/img': return await image(url);
+        case '/recipes/ideas': return await recipeIdeas(url, env, ctx, allowed);
+        case '/recipes/search': return await recipeSearch(url, env, ctx, allowed);
+        case '/recipes/one': return await recipeOne(url, env, ctx, allowed);
         default: return json({ error: 'Not found' }, 404, allowed);
       }
     } catch (e) {
@@ -348,6 +351,89 @@ async function image(url) {
       'X-Content-Type-Options': 'nosniff',
     },
   });
+}
+
+/* ---------------- recipes (TheMealDB) ---------------- */
+// Free recipe database. Every recipe keeps a link to the website it came from.
+const MEAL_TTL = 7 * 86400;
+const mealBase = env => (env.MEALDB_BASE || 'https://www.themealdb.com/api/json/v1/1').replace(/\/$/, '');
+async function mealFetch(env, path) {
+  const r = await fetch(mealBase(env) + path, { headers: { 'User-Agent': OFF_UA, Accept: 'application/json' } });
+  if (!r.ok) throw new HttpError(502, `The recipe site answered ${r.status}`);
+  const t = await r.text();
+  try { return JSON.parse(t); } catch { return {}; }
+}
+const mealTerm = t => String(t || '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 3).join(' ');
+const safeUrl = u => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' || x.protocol === 'http:' ? x.toString() : ''; } catch { return ''; } };
+// Instructions come as one block of text. Turn it into numbered steps.
+function mealSteps(text) {
+  let lines = String(text || '').replace(/\r/g, '').split(/\n+/).map(s => s.trim())
+    .filter(s => s && !/^(step\s*)?\d+[.:)]?$/i.test(s))
+    .map(s => s.replace(/^(step\s*\d+[.:)]?\s*|\d+[.)]\s+|[-•▢]\s*)/i, '').trim()).filter(Boolean);
+  if (lines.length === 1 && lines[0].length > 160) {
+    const sent = lines[0].match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [lines[0]];
+    lines = [];
+    for (let i = 0; i < sent.length; i += 2) lines.push(sent.slice(i, i + 2).join('').trim());
+  }
+  return lines.slice(0, 40);
+}
+function mapMeal(m) {
+  if (!m || !m.idMeal || !m.strMeal) return null;
+  const ing = [];
+  for (let i = 1; i <= 20; i++) {
+    const n = String(m['strIngredient' + i] || '').trim();
+    if (n) ing.push({ n: n.slice(0, 60), q: String(m['strMeasure' + i] || '').trim().slice(0, 40) });
+  }
+  return { id: 'm' + String(m.idMeal).replace(/\D/g, ''), name: String(m.strMeal).slice(0, 100), img: safeUrl(m.strMealThumb), cat: m.strCategory || '', area: m.strArea || '',
+    src: safeUrl(m.strSource), video: safeUrl(m.strYoutube), ing, steps: mealSteps(m.strInstructions) };
+}
+const mealLookup = (env, url, ctx, id) => cached(`meal1:${id}`, MEAL_TTL, url, ctx, async () => {
+  const r = await mealFetch(env, `/lookup.php?i=${id}`);
+  return mapMeal((r.meals || [])[0]);
+});
+const mealFilter = (env, url, ctx, t) => cached(`mealf1:${t}`, MEAL_TTL, url, ctx, async () => {
+  const r = await mealFetch(env, `/filter.php?i=${encodeURIComponent(t.replace(/ /g, '_'))}`);
+  return Array.isArray(r.meals) ? r.meals.map(m => String(m.idMeal || '').replace(/\D/g, '')).filter(Boolean) : [];
+});
+// ?i=chicken,rice,eggs&seed=2 -> recipes that use the most of those, with full steps
+async function recipeIdeas(url, env, ctx, allowed) {
+  const terms = [...new Set((url.searchParams.get('i') || '').split(',').map(mealTerm).filter(Boolean))].slice(0, 8);
+  const seed = Math.max(0, Math.min(1e6, parseInt(url.searchParams.get('seed') || '0', 10) || 0));
+  const want = Math.max(1, Math.min(12, parseInt(url.searchParams.get('n') || '8', 10) || 8));
+  const use = terms.length ? terms : ['chicken', 'beef', 'pasta', 'egg', 'rice'];
+  const hits = new Map();
+  await Promise.all(use.map(async t => {
+    let ids = await mealFilter(env, url, ctx, t);
+    // "chicken breast" may not be listed; try its words alone
+    if (!ids.length && t.includes(' ')) { const w = t.split(' '); ids = await mealFilter(env, url, ctx, w[w.length - 1]); if (!ids.length) ids = await mealFilter(env, url, ctx, w[0]); }
+    ids.forEach(id => hits.set(id, (hits.get(id) || 0) + 1));
+  }));
+  // more of your ingredients first; within that, a seeded shuffle so Refresh shows others
+  const mix = id => { let h = seed * 2654435761 + (+id); h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; };
+  const pick = [...hits.entries()].sort((a, b) => (b[1] - a[1]) || (mix(a[0]) - mix(b[0]))).slice(0, want).map(x => x[0]);
+  const meals = (await Promise.all(pick.map(id => mealLookup(env, url, ctx, id).catch(() => null)))).filter(Boolean);
+  return json({ meals, total: hits.size }, 200, allowed, 600);
+}
+async function recipeSearch(url, env, ctx, allowed) {
+  const q = cleanTerm(url.searchParams.get('q')).toLowerCase();
+  if (q.length < 2) throw new HttpError(400, 'Type at least 2 letters to search');
+  const meals = await cached(`meals1:${q}`, MEAL_TTL, url, ctx, async () => {
+    const r = await mealFetch(env, `/search.php?s=${encodeURIComponent(q)}`);
+    let list = (r.meals || []).map(mapMeal).filter(Boolean);
+    if (!list.length) {   // try it as an ingredient: "chicken thighs"
+      const ids = (await mealFilter(env, url, ctx, mealTerm(q))).slice(0, 12);
+      list = (await Promise.all(ids.map(id => mealLookup(env, url, ctx, id).catch(() => null)))).filter(Boolean);
+    }
+    return list.slice(0, 12);
+  });
+  return json({ meals }, 200, allowed, 600);
+}
+async function recipeOne(url, env, ctx, allowed) {
+  const id = String(url.searchParams.get('id') || '').replace(/^m/, '');
+  if (!/^\d{1,9}$/.test(id)) throw new HttpError(400, 'Bad recipe id');
+  const m = await mealLookup(env, url, ctx, id);
+  if (!m) throw new HttpError(404, 'That recipe isn’t available anymore');
+  return json(m, 200, allowed, 3600);
 }
 
 /* ---------------- sync ---------------- */
