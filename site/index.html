@@ -959,6 +959,66 @@ html,body{overflow:hidden;background:var(--bg)}
 .salenote{color:var(--ink-2);font-size:.875rem;padding:6px 2px 2px}
 .syncline{font-size:13px;color:var(--ink-2);margin:10px 2px 12px}
 .syncline b{color:var(--ink);font-weight:700}
+/* ---- five tabs + the add button ---- */
+.tabbar{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tab{min-width:0;font-size:0.6875rem}
+.tab>span:not(.badge){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fab{width:52px;height:52px;border-radius:18px}
+/* ---- sort + filter ---- */
+.sortrow{margin-top:10px}
+.sortrow .chip{height:32px;font-size:0.8125rem;padding:0 11px}
+.sortbtn{gap:3px}.sortbtn .i{width:14px;height:14px}
+.sortmenu{margin-top:8px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.smi{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px;padding:0 10px;border-radius:10px;font-size:0.84375rem;font-weight:500;text-align:left;color:var(--ink-2)}
+.smi.on{background:var(--basil-soft);color:var(--basil-ink);font-weight:700}
+.smi .i{width:16px;height:16px;flex:none}
+.kbar{padding:0 12px 4px}.kbar .sortrow{margin-top:2px}.kbar .sortmenu{box-shadow:inset 0 0 0 1px var(--line)}
+.kcount{font-size:0.75rem;color:var(--ink-3);font-weight:600;margin:8px 2px 2px}
+/* ---- recipes ---- */
+.rlist{display:grid;gap:10px}
+.rcard{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px 10px 10px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-1);text-align:left;transition:transform .2s var(--spring)}
+.rcard:active{transform:scale(.98)}
+.rcard>.i{flex:none;color:var(--ink-3)}
+.rtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rtx b{font:700 1rem/1.2 var(--font-d);letter-spacing:-.01em}
+.rtx small{font-size:0.75rem;color:var(--ink-3);font-weight:600}
+.rst{font-size:0.8125rem;color:var(--tang-ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rst.ok{color:var(--basil-ink);display:flex;align-items:center;gap:4px}.rst .i{width:14px;height:14px;flex:none}
+.rst.lst{color:var(--lemon-ink)}
+.rpic,.rbig{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--sunken)}
+.rpic{width:64px;height:64px;border-radius:16px}
+.rbig{width:100%;height:170px;border-radius:var(--r-lg)}
+.rpic img,.rbig img{width:100%;height:100%;object-fit:cover}
+.rbig.ph{background:#fff}.rbig.ph img{object-fit:contain}
+.rart{background:radial-gradient(circle at 30% 25%,color-mix(in srgb,#fff 55%,var(--rc)),var(--rc))}
+.rart i{font-style:normal;font-size:34px;line-height:1;filter:drop-shadow(0 4px 6px rgb(0 0 0 / .18))}
+.rbig.rart i{font-size:84px}
+.remo{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:18px;line-height:1;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .3))}
+.rbig .remo{font-size:34px;right:10px;bottom:8px}
+.rmeta{display:flex;align-items:center;gap:14px;margin-top:12px;font-size:0.875rem;font-weight:600;color:var(--ink-2)}
+.rmeta>span{display:inline-flex;align-items:center;gap:5px}.rmeta .sp{flex:1}
+.rmeta .i{width:16px;height:16px}
+.i.fill{fill:currentColor}
+.rsave .i{color:var(--tang)}
+.ings{padding:4px 0}
+.ingr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;text-align:left;min-height:52px}
+.ingr+.ingr{box-shadow:inset 0 1px 0 var(--line)}
+.ingr .dot{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center}
+.ingr .dot .i{width:16px;height:16px}
+.ingr .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.ingr .tx b{font-weight:600;font-size:0.9375rem}
+.ingr .tx small{font-size:0.78125rem;color:var(--ink-3)}
+.ingr .pill{flex:none;font-size:0.71875rem;font-weight:700;padding:3px 9px;border-radius:999px}
+.ingr.have .dot,.ingr.have .pill{background:var(--basil-soft);color:var(--basil-ink)}
+.ingr.list .dot,.ingr.list .pill{background:var(--lemon-soft);color:var(--lemon-ink)}
+.ingr.need .dot,.ingr.need .pill{background:var(--tang-soft);color:var(--tang-ink)}
+.rsteps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rstep{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1);font-size:0.9375rem;line-height:1.45;color:var(--ink)}
+.rstep .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sunken);display:grid;place-items:center;font-weight:700;font-size:0.8125rem}
+.rstep .n .i{width:14px;height:14px}
+.rstep.done .tx{text-decoration:line-through;color:var(--ink-3)}
+.rstep.done .n{background:var(--basil);color:var(--on-basil)}
+.rbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 </style>
 </head>
 <body>
@@ -1122,6 +1182,8 @@ const ICON = {
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
   truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
   bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  heart:'<path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.3 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.3 4.4 6.6C19.5 15.4 12 20 12 20z"/>',
+  pot:'<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 10h2M20 10h2M9 3.5c-.6.9-.6 1.9 0 2.8M12 3c-.6 1-.6 2 0 3.2M15 3.5c-.6.9-.6 1.9 0 2.8"/>',
   basket:'<path d="M7 10a5 5 0 0 1 10 0"/><path d="M3 10h18l-2 9a2 2 0 0 1-2 1.5H7A2 2 0 0 1 5 19z"/><path d="M9 13.5v3.5M15 13.5v3.5M12 13.5v3.5"/>'
 };
 const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -1154,6 +1216,7 @@ const DECOS = {
   list:[['tomato','79%',64,50,-8,7,0,-6,8],['leaf','63%',74,30,20,9,3,8,-6],['lemon','69%',122,34,0,8,1,6,6],['carrot','87%',126,40,30,10,2,-8,-6],['strawberry','56%',14,24,-14,8,4,6,6]],
   ideas:[['avocado','76%',52,48,-10,8,0,-6,7],['lemon','63%',62,28,0,9,2,6,-5],['leaf','89%',96,26,30,10,3,-6,-6]],
   catalog:[['radish','77%',52,46,8,8,0,6,7],['pea','61%',70,40,-12,9,2,-6,-5],['strawberry','90%',98,26,10,10,4,-5,6]],
+  recipes:[['tomato','77%',54,46,-8,8,0,-6,7],['leaf','62%',70,30,20,9,3,8,-6],['lemon','89%',100,28,0,10,2,-6,-6]],
   history:[['carrot','77%',54,46,10,8,1,-6,7],['tomato','63%',68,30,-6,9,0,6,-5],['leaf','89%',100,26,30,10,3,-6,-6]]
 };
 const deco = k => `<div class="deco" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>${(DECOS[k]||[]).map(([n,x,y,sz,r,t,d,dx,dy])=>`<span class="fr" style="left:${x};top:${y}px;--s:${sz}px;--r:${r}deg;--t:${t}s;--d:-${d}s;--x:${dx}px;--y:${dy}px">${FR[n]}</span>`).join('')}</div>`;
@@ -1251,7 +1314,7 @@ function regApi(x, st=S.store){
   const id=String(x.productId), old=PROD.get(id);
   const p={id, upc:x.upc||'', name:String(x.name), brand:x.brand||'', size:x.size||'', price:numOr(x.price), promo:numOr(x.promo),
     imageUrl:x.imageUrl||(old&&old.imageUrl)||'', rating:numOr(x.rating), reviews:numOr(x.reviews), source:(x.source==='off'||isOffId(id))?'off':'kroger',
-    store:x.store||null, nutriscore:x.nutriscore||null, priceDate:x.priceDate||null, priceCity:x.priceCity||null, ratingSource:x.ratingSource||null, pst:st};
+    store:x.store||null, nutriscore:x.nutriscore||null, priceDate:x.priceDate||null, priceCity:x.priceCity||null, ratingSource:x.ratingSource||null, stock:typeof x.stock==='string'&&x.stock?x.stock.slice(0,40):(old&&old.stock)||null, pst:st};
   if(p.promo!=null && !(p.price!=null && p.promo<p.price)) p.promo=null;
   p.img = imgSrc(p.imageUrl) || (typeof x.image==='string' && /^https:\/\//.test(x.image) ? x.image : '');
   PROD.set(id,p);
@@ -1329,7 +1392,7 @@ async function fillAisles(){
 const SKEY = 'grocery-v1';               // the same place the old app saved, so nothing moves
 let S = null;
 const U = { kbd:false, dirty:true, lastTrip:null, best:null, keep:new Set(), fold:{}, ringPct:null, justDone:false, tab:'list', qrow:null, lf:null, cq:'', cfilter:'all', cedit:false, cs:null, ideaSeed:0, ideaN:6, usualN:5, openTrip:null, cartOpen:true, otherOpen:true, scroll:{}, saleState:'idle',
-  sales:null, salesKey:'', salesBusy:false, salesErr:'', salesAt:0, det:new Map(), syncTxt:'Saved on this device', copies:[], online:null, locBusy:false, locErr:'', booted:false };
+  sales:null, salesKey:'', salesBusy:false, salesErr:'', salesAt:0, det:new Map(), rq:'', rtag:null, rfor:null, rsteps:{}, sortOpen:null, pkN:0, krN:0, syncTxt:'Saved on this device', copies:[], online:null, locBusy:false, locErr:'', booted:false };
 // Device settings (not synced): theme stays where the old app kept it.
 const PREF = { theme:'system', bigText:false, rightChk:false, wake:false, nudged:false, tourSeen:false };   // this phone only, never synced
 try{ const t=localStorage.getItem('grocery-theme'); if(t==='light'||t==='dark') PREF.theme=t; const p=JSON.parse(localStorage.getItem('grocery-prefs')||'{}')||{}; PREF.bigText=!!p.bigText; PREF.rightChk=!!p.rightChk; PREF.wake=!!p.wake; PREF.nudged=!!p.nudged; PREF.tourSeen=!!p.tourSeen; }catch(_){}
@@ -1419,6 +1482,8 @@ function normalize(raw, {freshIds=false}={}){
       const items = m.items.filter(x=>x&&typeof x==='object'&&str(x.name,80)).slice(0,60).map(x=>{ const n=str(x.name,80), o={name:n, cat:CATN[x.cat]?x.cat:guessCat2(n), qty:Math.round(num(x.qty,1,99,1))}; const u=str(x.unit,16); if(u) o.unit=u; return o; });
       return {id:!freshIds&&okId(m.id)?m.id:uid(), name:str(m.name,40), items}; });
   }
+  if(d.kitchen!=null){ if(typeof d.kitchen!=='object'||Array.isArray(d.kitchen)) d.kitchen={}; else for(const [k,v] of Object.entries(d.kitchen)) if(!v||typeof v!=='object'||(v.s!=='have'&&v.s!=='need')||!isDay(v.d)) delete d.kitchen[k]; }
+  if(d.rsaved!=null) d.rsaved = Array.isArray(d.rsaved) ? [...new Set(d.rsaved.filter(x=>typeof x==='string'&&x&&x.length<=40))].slice(0,200) : [];
   if(d.budget!=null) d.budget = num(d.budget,1,9999,null);
   return d;
 }
@@ -1426,7 +1491,7 @@ const freshState = () => ({v:1, store:'Kroger', zip:'40475', list:[], cat:{}, tr
 // Swap in a whole new state (import, restore). It's test-rendered first; if anything throws, nothing changes.
 function replaceState(next, msg, icon){
   const prev = S; S = next; regAll();
-  try{ bodyList(); bodyIdeas(); bodyCatalog(); bodyHistory(); }catch(err){ S = prev; regAll(); throw err; }
+  try{ bodyList(); bodyIdeas(); bodyCatalog(); bodyHistory(); bodyRecipes(); }catch(err){ S = prev; regAll(); throw err; }
   keepCopy('before:replace', 'Before your last import or restore', JSON.stringify(prev));
   U.sales=null; U.cs=null; save(); applyTheme(); refresh(); refreshSheet();
   toast(msg, {icon, undo:()=>{ S=prev; regAll(); save(); applyTheme(); refresh(); refreshSheet(); }});
@@ -1601,7 +1666,7 @@ function listText(){
 }
 
 /* ================= rendering: shell ================= */
-const TABS = [['list','List','list'],['ideas','Ideas','bulb'],['catalog','Catalog','grid'],['history','History','clock']];
+const TABS = [['list','List','list'],['ideas','Ideas','bulb'],['recipes','Recipes','pot'],['catalog','Catalog','grid'],['history','History','clock']];
 function renderTabs(){
   const t = tripTotals();
   const b = ([id,label,icn]) => `<button class="tab" data-act="tab" data-t="${id}" ${U.tab===id?'aria-current="page"':''}>${ic(icn)}<span>${label}</span>${id==='list'&&t.need.length?`<span class="badge num">${t.need.length}</span>`:''}</button>`;
@@ -1619,7 +1684,7 @@ function storeChip(){
 }
 function renderScreen(dir){
   const sc=$('#scroll');
-  const fns={list:screenList, ideas:screenIdeas, catalog:screenCatalog, history:screenHistory};
+  const fns={list:screenList, ideas:screenIdeas, recipes:screenRecipes, catalog:screenCatalog, history:screenHistory};
   sc.innerHTML = fns[U.tab]();
   sc.scrollTop = U.scroll[U.tab]||0; onScroll();
   bindScreen(); postRender(); if(dir) animScreen(dir); watchDeco(); nudge();
@@ -1628,11 +1693,11 @@ let decoIO=null;
 function watchDeco(){ const d=$('#scroll .deco'); if(decoIO) decoIO.disconnect(); if(!d||!('IntersectionObserver' in window)) return; decoIO=new IntersectionObserver(([en])=>d.classList.toggle('paused',!en.isIntersecting),{root:$('#scroll')}); decoIO.observe(d); }
 function nudge(){ if(U.tab!=='list'||PREF.nudged||REDUCED()) return; const sw=document.querySelector('#body .sw[data-kind="item"]'); if(!sw) return; PREF.nudged=true; savePref(); sw.classList.add('nudge'); setTimeout(()=>sw.classList.remove('nudge'), 2100); }
 function animScreen(dir){ if(REDUCED()) return; const sc=$('#scroll'); sc.classList.remove('enter-r','enter-l','enter-f'); void sc.offsetWidth; sc.classList.add('enter-'+dir); }
-function refresh(){ renderTabs(); updateMini(); const body=$('#body'); if(body){ const fns={list:bodyList, ideas:bodyIdeas, catalog:bodyCatalog, history:bodyHistory}; body.classList.add('static'); body.innerHTML=fns[U.tab](); } const sc=$('#storeSlot'); if(sc) sc.innerHTML=storeChip(); postRender(); U.dirty=false; if(PREF.wake||wakeL) wakeSync(); }
+function refresh(){ renderTabs(); updateMini(); const body=$('#body'); if(body){ const fns={list:bodyList, ideas:bodyIdeas, recipes:bodyRecipes, catalog:bodyCatalog, history:bodyHistory}; body.classList.add('static'); body.innerHTML=fns[U.tab](); } const sc=$('#storeSlot'); if(sc) sc.innerHTML=storeChip(); postRender(); U.dirty=false; if(PREF.wake||wakeL) wakeSync(); }
 function postRender(){ const pr=document.querySelector('#body .ring .prog'); if(!pr) return; U.ringPct=+pr.dataset.pct; const to=pr.dataset.to; requestAnimationFrame(()=>requestAnimationFrame(()=>{ pr.style.strokeDashoffset=to; })); }
 function onScroll(){ const sc=$('#scroll'), top=$('#top'); if(top) top.classList.toggle('compact', sc.scrollTop>44); }
 $('#scroll').addEventListener('scroll', () => { U.scroll[U.tab]=$('#scroll').scrollTop; onScroll(); }, {passive:true});
-const ORDER = ['list','ideas','catalog','history'];
+const ORDER = ['list','ideas','recipes','catalog','history'];
 function go(tab){ U.keep.clear(); if(U.tab===tab){ $('#scroll').scrollTo({top:0,behavior:REDUCED()?'auto':'smooth'}); return; } const dir=ORDER.indexOf(tab)>ORDER.indexOf(U.tab)?'r':'l'; U.tab=tab; renderTabs(); renderScreen(dir); }
 
 /* ================= List screen ================= */
@@ -1852,6 +1917,9 @@ function bindScreen(){
     cq.addEventListener('input', ()=>{ U.cq=cq.value; $('#cqx').hidden=!cq.value; const b=$('#body'); b.classList.add('static'); b.innerHTML=bodyCatalog(); });
     $('#cform').addEventListener('submit', e=>{ e.preventDefault(); cq.blur(); runKroger(cq.value); });
   }
+  const rq=$('#rq');
+  if(rq){ rq.addEventListener('input', ()=>{ U.rq=rq.value; $('#rqx').hidden=!rq.value; const b=$('#body'); b.classList.add('static'); b.innerHTML=bodyRecipes(); });
+    $('#rform').addEventListener('submit', e=>{ e.preventDefault(); rq.blur(); }); }
 }
 
 /* ================= item sheet ================= */
@@ -1875,7 +1943,9 @@ function itemSheet(ref){
     b += `<div class="lbl">Note</div><label class="field"><span>Brand, flavor, size…</span><input id="noteIn" value="${esc(it.note)}"></label>`;
   }
   b += `<div class="lbl">Section</div><div class="catpick">${CATS.filter(x=>x[0]!=='other').map(([k,n])=>`<button data-act="setcat" data-c="${k}" aria-pressed="${c.cat===k}"><span class="gl">${catGlyph(k)}</span>${esc(n)}</button>`).join('')}</div>`;
+  const nRec = RECIPES.filter(r=>rUses(r,name)).length;
   b += `<div class="lbl">More</div><div class="menu">
+    ${nRec?`<button class="mi" data-act="rwith" data-n="${esc(name)}"><span class="ic">${ic('pot','sm')}</span><span class="tx"><b>Recipes with this</b><small>${nRec} recipe${nRec>1?'s':''} use ${esc(name.toLowerCase())}</small></span>${ic('right','sm cv')}</button>`:''}
     <button class="mi" data-act="photo"><span class="ic">${ic('camera','sm')}</span><span class="tx"><b>${c.photo?'Replace my photo':'Use my own photo'}</b><small>Shows instead of the store photo</small></span>${ic('right','sm cv')}</button>
     ${c.photo?`<button class="mi" data-act="rmphoto"><span class="ic">${ic('x','sm')}</span><span class="tx"><b>Remove my photo</b></span></button>`:''}
     <a class="mi" href="https://www.instacart.com/store/s?k=${encodeURIComponent(name)}" target="_blank" rel="noopener"><span class="ic">${ic('ext','sm')}</span><span class="tx"><b>Open in Instacart</b><small>Search “${esc(name)}” there</small></span>${ic('right','sm cv')}</a>
@@ -1903,23 +1973,26 @@ function pickerSheet(st){
   runPicker(st);
   const res = st.res;
   const fv = favs(name).filter(id=>P(id));
-  const rest = resIds(res).filter(id=>!fv.includes(id));
+  const allr = resIds(res).filter(id=>!fv.includes(id)), nf = nFilt(SF.pk);
+  const rest = sortProds(filterProds(allr, SF.pk), SF.pk.sort); U.pkN = rest.length;
   const shown = rest.slice(0, st.n);
   { const ups=[...fv,...shown].map(id=>[id,unitPrice(P(id))]).filter(x=>x[1]), fam={}; ups.forEach(([,u])=>fam[u.u]=(fam[u.u]||0)+1);
     const top=Object.keys(fam).sort((a,b)=>fam[b]-fam[a])[0], cand=ups.filter(x=>x[1].u===top).sort((a,b)=>a[1].per-b[1].per);
     U.best = cand.length>2 && cand[0][1].per < cand[1][1].per*.97 ? cand[0][0] : null; }
   const l = curLoc();
   let b = `<form class="srch" id="pform">${ic('search')}<label class="vh" for="pq">Search products</label><input id="pq" value="${esc(def?(res?res.q:name):st.q)}" placeholder="Search ${esc(S.store)}" enterkeyhint="search"><button type="button" class="x" data-act="pclear" aria-label="Clear search">${ic('x','sm')}</button></form>`;
+  if (allr.length) b += sortRow('pk', allr);
   if (!live && res && !res.busy && !res.err){
     if (res.store===null && !res.any) b += `<div class="banner lemon" style="margin-top:12px">${ic('info','sm')}<span><b>Open Food Facts doesn’t track ${esc(S.store)} yet.</b> These products are from any store, so most have no price.</span></div>`;
     else b += `<div class="banner lemon" style="margin-top:12px">${ic('info','sm')}<span><b>${esc(S.store)} doesn’t share live prices.</b> These products and prices were reported by shoppers on Open Food Facts, with the date they were seen.</span></div>`;
   }
   if (fv.length && def) b += `<div class="lbl">${starSvg(true).replace('<svg','<svg style="width:14px;height:14px;color:#e0a400"')} Your favorites<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">Picked first when you add ${esc(name)}</span></div><div class="pgrid stagger">${fv.map(id=>pcard(id,name)).join('')}</div>`;
-  const cnt = res && !res.busy ? `${rest.length}${res.more?'+':''} product${rest.length===1?'':'s'}` : '';
+  const cnt = res && (!res.busy||allr.length) ? (nf ? `${rest.length} of ${allr.length}${res.more?'+':''} products` : `${allr.length}${res.more?'+':''} product${allr.length===1?'':'s'}`) : '';
   b += `<div class="lbl">${def?(live?`At ${esc(S.store)}${l?' · '+esc(locLabel(l)):''}`:`Reported at ${esc(S.store)}`):`Results for “${esc(st.q)}”`}<span class="sp"></span><span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">${cnt}</span></div>`;
   if (!res) b += `<div class="empty card"><p>Type what you’re looking for above.</p></div>`;
-  else if (res.err && !rest.length) b += `<div class="empty card"><div class="art-lg">${ART.search}</div><h4>Couldn’t load products</h4><p>${esc(res.err)}</p><button class="btn soft sm" data-act="pretry">${ic('refresh','sm')} Try again</button></div>`;
-  else if (res.busy && !rest.length) b += skelCards(4);
+  else if (res.err && !allr.length) b += `<div class="empty card"><div class="art-lg">${ART.search}</div><h4>Couldn’t load products</h4><p>${esc(res.err)}</p><button class="btn soft sm" data-act="pretry">${ic('refresh','sm')} Try again</button></div>`;
+  else if (res.busy && !allr.length) b += skelCards(4);
+  else if (allr.length && !rest.length) b += noMatchFilt('pk');
   else if (shown.length) b += `<div class="pgrid stagger">${shown.map(id=>pcard(id,name)).join('')}</div>`;
   else b += `<div class="empty card"><div class="art-lg">${artTile(name,guessCat2(name))}</div><h4>${live?'No matches':'No '+esc(S.store)+' reports yet'}</h4><p>${live?'Try fewer words, or a brand name.':`No shopper has reported ${esc(name.toLowerCase())} at ${esc(S.store)} yet.`}</p></div>`;
   if (res && (rest.length > st.n || res.more)) b += `<div class="more"><button class="btn plain" data-act="pmore" ${res.busy?'disabled':''}>${ic('down')} ${res.busy?'Loading…':'Load more'}</button></div>`;
@@ -1957,7 +2030,7 @@ function loadDetail(id, arg){
   req.then(d=>{ rec.d=d||{}; rec.busy=false;
       const cur=P(id); if(cur){ if(d.price!==undefined && (p.source!=='off' || d.store)){ cur.price=numOr(d.price); cur.promo=numOr(d.promo); if(cur.promo!=null&&!(cur.price!=null&&cur.promo<cur.price)) cur.promo=null; }
         if(d.rating!=null){ cur.rating=numOr(d.rating); cur.reviews=numOr(d.reviews); }
-        if(d.ratingSource) cur.ratingSource=d.ratingSource; if(d.priceDate) cur.priceDate=d.priceDate; if(d.priceCity) cur.priceCity=d.priceCity; if(d.nutriscore) cur.nutriscore=d.nutriscore;
+        if(d.ratingSource) cur.ratingSource=d.ratingSource; if(d.priceDate) cur.priceDate=d.priceDate; if(d.priceCity) cur.priceCity=d.priceCity; if(d.nutriscore) cur.nutriscore=d.nutriscore; if(typeof d.stock==='string'&&d.stock) cur.stock=d.stock.slice(0,40);
         if(!cur.img && d.imageUrl){ cur.imageUrl=d.imageUrl; cur.img=imgSrc(d.imageUrl); } }
       if(p.source!=='off') setAisle(id, d.aisle||{number:'',description:''});
       redrawIf(arg); },
@@ -2119,14 +2192,15 @@ function bodyCatalog(){
   const counts = {}; all.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
   let h = '';
   if (U.cs) h += krogerPanel();
-  const items = all.filter(c => (U.cfilter==='all'||c.cat===U.cfilter) && (!q || key(c.name).includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
-  if (!U.cs) h += `<div class="chips" style="margin-top:0;margin-bottom:4px"><button class="chip txt ${U.cfilter==='all'?'on':''}" data-act="cfilter" data-c="all">All <span class="ct num">${all.length}</span></button>${CATS.filter(c=>counts[c[0]]).map(([k,n])=>`<button class="chip ${U.cfilter===k?'on':''}" data-act="cfilter" data-c="${k}"><span class="th art">${catGlyph(k)}</span>${esc(n)} <span class="ct num">${counts[k]}</span></button>`).join('')}</div>`;
+  const items = catSort(all.filter(c => (U.cfilter==='all'||c.cat===U.cfilter) && (!q || key(c.name).includes(q))));
+  if (!U.cs) h += `<div class="chips" style="margin-top:0;margin-bottom:4px"><button class="chip txt ${U.cfilter==='all'?'on':''}" data-act="cfilter" data-c="all">All <span class="ct num">${all.length}</span></button>${CATS.filter(c=>counts[c[0]]).map(([k,n])=>`<button class="chip ${U.cfilter===k?'on':''}" data-act="cfilter" data-c="${k}"><span class="th art">${catGlyph(k)}</span>${esc(n)} <span class="ct num">${counts[k]}</span></button>`).join('')}</div>${all.length>1?`<div class="chips sortrow" style="margin-top:8px">${sortChip('c')}</div>${U.sortOpen==='c'?sortMenu('c'):''}`:''}`;
   if (q && !U.cs) h += `<button class="card" data-act="krun" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-top:12px;text-align:left">${storeMark(S.store,'sl')}<span style="flex:1;min-width:0"><b style="display:block;font-weight:600">Search ${esc(S.store)} for “${esc(U.cq)}”</b><small style="color:var(--ink-3);font-size:12.5px">Finds products and files them under a general item, like Bacon</small></span>${ic('right','sm')}</button>`;
   const by = {}; items.forEach(c=>(by[c.cat]=by[c.cat]||[]).push(c));
   if (U.cs && !q) return h;
   if (U.cs && !items.length) return h;
   if (!items.length) return h + (q?`<div class="empty"><div class="art-lg">${ART.search}</div><h4>Nothing in your catalog matches</h4><p>Tap “Search ${esc(S.store)}” above to find it and add it.</p></div>`:'');
-  CATS.forEach(([k,n]) => { if(!by[k]) return;
+  if (SF.c!=='az') h += catSec('c-sorted', {most:'🔁',recent:'🕒',list:'📝',fav:'⭐'}[SF.c]||'🛍️', sortLabel('c'), items.length, items.map(crowHTML).join(''), 'var(--cat-other)', '', true);
+  else CATS.forEach(([k,n]) => { if(!by[k]) return;
     h += `${catSec('c-'+k, CEMO[k], n, by[k].length, by[k].map(crowHTML).join(''), `var(--cat-${k})`, '', !!(U.cq||'').trim())}`; });
   h += `<p class="hint">${ic('info','sm')}<span>Tap an item to choose its product or favorites. Tap Edit, or swipe left, to remove things you don’t buy anymore.</span></p>`;
   return h;
@@ -2146,16 +2220,335 @@ function refreshCat(){ if(U.tab!=='catalog') return; if(PENDING.size||$('#sheet'
 function generalOf(id){ const p=P(id); return p ? generalName(p, U.cs?U.cs.q:'') : 'Other'; }
 const genCat = g => (S.cat[key(g)]||{}).cat || guessCat2(g);
 function krogerPanel(){
-  const cs=U.cs, res=cs.res, l=curLoc(), ids=resIds(res);
+  const cs=U.cs, res=cs.res, l=curLoc(), all=resIds(res), ids=sortProds(filterProds(all,SF.kr),SF.kr.sort), nf=nFilt(SF.kr); U.krN=ids.length;
   let h = `<section class="card fade-in" style="padding:6px 0 4px;margin-top:4px"><div style="display:flex;align-items:center;gap:10px;padding:8px 12px 6px">${storeMark(S.store,'sl')}<div style="flex:1;min-width:0"><b style="display:block;font:700 16px var(--font-d)">${esc(S.store)} results</b><small style="color:var(--ink-3)">“${esc(cs.q)}”${onKroger()&&l?' · '+esc(locLabel(l)):''}</small></div><button class="ibtn ghost" data-act="kclose" aria-label="Close store search">${ic('x')}</button></div>`;
-  if (res.busy && !ids.length) return h + `<div class="empty"><p>Searching ${esc(S.store)}…</p></div></section>`;
-  if (res.err && !ids.length) return h + `<div class="empty"><h4>Couldn’t search just now</h4><p>${esc(res.err)}</p><button class="btn soft sm" data-act="kretry">${ic('refresh','sm')} Try again</button></div></section>`;
-  if (!ids.length) return h + `<div class="empty"><div class="art-lg">${ART.search}</div><h4>No matches</h4><p>Try fewer words, or a brand name.</p></div></section>`;
+  if (res.busy && !all.length) return h + `<div class="empty"><p>Searching ${esc(S.store)}…</p></div></section>`;
+  if (res.err && !all.length) return h + `<div class="empty"><h4>Couldn’t search just now</h4><p>${esc(res.err)}</p><button class="btn soft sm" data-act="kretry">${ic('refresh','sm')} Try again</button></div></section>`;
+  if (!all.length) return h + `<div class="empty"><div class="art-lg">${ART.search}</div><h4>No matches</h4><p>Try fewer words, or a brand name.</p></div></section>`;
+  h += `<div class="kbar">${sortRow('kr', all)}<div class="kcount num">${nf?`${ids.length} of ${all.length}${res.more?'+':''} products`:`${all.length}${res.more?'+':''} product${all.length===1?'':'s'}`}</div></div>`;
+  if (!ids.length) h += noMatchFilt('kr');
   h += ids.slice(0,cs.n).map(id=>{ const p=P(id), g=generalOf(id), fav=isFav(g,id), on=onList(g)&&choice(g)===id, v=eff(p);
     return `<div class="kres"><button data-act="detail" data-id="${esc(id)}" data-n="${esc(g)}" aria-label="Details">${prodThumb(p)}</button><div style="min-width:0"><b>${esc(cleanName(p))}</b><small class="num">${[p.size, v!=null?money(v)+(onSale(p)?' sale':''):'', p.rating?'★ '+(+p.rating).toFixed(1):''].filter(Boolean).map(esc).join(' · ')}</small><span class="file">${ic('right','sm')}Files under ${esc(g)} · ${esc(CATN[genCat(g)]||'Other')}</span></div>
       <div class="acts"><button class="starbtn" data-act="kfav" data-id="${esc(id)}" aria-pressed="${fav}" aria-label="Favorite">${starSvg(fav)}</button><button class="addbtn ${on?'on':''}" data-act="kadd" data-id="${esc(id)}" aria-label="Add to list">${on?ic('check'):ic('plus')}</button></div></div>`; }).join('');
   if (ids.length > cs.n || res.more) h += `<div class="more" style="margin:6px 0 10px"><button class="btn plain sm" data-act="kmore" ${res.busy?'disabled':''}>${ic('down','sm')} ${res.busy?'Loading…':'Load more'}</button></div>`;
   return h + `</section>`;
+}
+
+/* ================= sort + filter (picker, store results, catalog) ================= */
+// Kept on this phone only (never synced), in its own key so nothing else in storage is touched.
+const SORTS = [['best','Best match'],['plow','Price: low to high'],['phigh','Price: high to low'],['value','Best value'],['save','Biggest savings'],['rated','Top rated'],['big','Biggest size'],['small','Smallest size'],['own','Store brand first'],['az','Name A–Z']];
+const CSORTS = [['az','A–Z'],['most','Most bought'],['recent','Recently bought'],['list','On my list first'],['fav','Has a favorite']];
+const CAPS = [3,5,10];
+const SF0 = () => ({sort:'best', sale:false, own:false, stock:false, cap:0});
+const SF = {pk:SF0(), kr:SF0(), c:'az'};
+try{ const x=JSON.parse(localStorage.getItem('grocery-sort')||'{}')||{};
+  for(const k of ['pk','kr']){ const o=x[k]; if(!o||typeof o!=='object') continue;
+    if(SORTS.some(s=>s[0]===o.sort)) SF[k].sort=o.sort; SF[k].sale=!!o.sale; SF[k].own=!!o.own; SF[k].stock=!!o.stock; SF[k].cap=CAPS.includes(o.cap)?o.cap:0; }
+  if(CSORTS.some(s=>s[0]===x.c)) SF.c=x.c; }catch(_){}
+const saveSF = () => { try{ localStorage.setItem('grocery-sort', JSON.stringify(SF)); }catch(_){} };
+// Store brands: Kroger's own labels at Kroger-family stores, Kirkland at Costco.
+const ownRe = () => S.store==='Costco' ? /^kirkland\b/i : KFAM.has(S.store) ? /^(kroger|simple truth|private selection)\b/i : null;
+const ownBrand = p => { const re=ownRe(); return !!(re && p && (re.test(String(p.brand||'').trim()) || re.test(cleanName(p)))); };
+const stockOf = p => p ? (p.stock || (U.det.get(p.id)||{}).d?.stock || null) : null;
+const outOf = p => /OUT/i.test(stockOf(p)||'');
+const nFilt = f => (f.sale?1:0)+(f.own?1:0)+(f.stock?1:0)+(f.cap?1:0);
+function filterProds(ids, f){
+  return ids.filter(id=>{ const p=P(id); if(!p) return false;
+    if(f.sale && !onSale(p)) return false;
+    if(f.own && !ownBrand(p)) return false;
+    if(f.stock && (!stockOf(p) || outOf(p))) return false;
+    if(f.cap){ const v=eff(p); if(v==null || v>=f.cap) return false; }
+    return true; });
+}
+function sortProds(ids, sort){
+  if(sort==='best' || !sort) return ids.slice();
+  const a = ids.map((id,i)=>({id, i, p:P(id)})).filter(x=>x.p);
+  // things with no value for this sort (no price, no size…) always go last, in their original order
+  const by = (f, dir) => (x,y) => { const u=f(x.p), v=f(y.p); if(u==null&&v==null) return x.i-y.i; if(u==null) return 1; if(v==null) return -1; return dir*(u-v) || x.i-y.i; };
+  const sz = p => { const u=unitOf(p.size); return u&&u.q>0 ? u.q : null; };
+  let cmp;
+  if(sort==='plow') cmp=by(eff,1);
+  else if(sort==='phigh') cmp=by(eff,-1);
+  else if(sort==='save') cmp=by(p=>onSale(p)?p.price-p.promo:null,-1);
+  else if(sort==='rated') cmp=(x,y)=>{ const u=x.p.rating, v=y.p.rating; if(u==null&&v==null) return x.i-y.i; if(u==null) return 1; if(v==null) return -1; return (v-u) || ((y.p.reviews||0)-(x.p.reviews||0)) || x.i-y.i; };
+  else if(sort==='big') cmp=by(sz,-1);
+  else if(sort==='small') cmp=by(sz,1);
+  else if(sort==='own') cmp=(x,y)=>(ownBrand(y.p)-ownBrand(x.p)) || x.i-y.i;
+  else if(sort==='az') cmp=(x,y)=>cleanName(x.p).localeCompare(cleanName(y.p)) || x.i-y.i;
+  else if(sort==='value'){
+    // compare like with like: the most common unit (oz, fl oz or each) first, then the others, then no unit price
+    const fam={}; a.forEach(x=>{ const u=unitPrice(x.p); x.u=u; if(u) fam[u.u]=(fam[u.u]||0)+1; });
+    const order=Object.keys(fam).sort((m,n)=>fam[n]-fam[m]);
+    cmp=(x,y)=>{ if(!x.u&&!y.u) return x.i-y.i; if(!x.u) return 1; if(!y.u) return -1; return (order.indexOf(x.u.u)-order.indexOf(y.u.u)) || (x.u.per-y.u.per) || x.i-y.i; };
+  }
+  return cmp ? a.sort(cmp).map(x=>x.id) : ids.slice();
+}
+const sortLabel = ctx => ctx==='c' ? (CSORTS.find(s=>s[0]===SF.c)||CSORTS[0])[1] : (SORTS.find(s=>s[0]===SF[ctx].sort)||SORTS[0])[1];
+function sortMenu(ctx){
+  const cur = ctx==='c' ? SF.c : SF[ctx].sort, list = ctx==='c' ? CSORTS : SORTS;
+  return `<div class="sortmenu card" role="group" aria-label="Sort by">${list.map(([k,l])=>`<button class="smi ${cur===k?'on':''}" data-act="sortpick" data-ctx="${ctx}" data-s="${k}" aria-pressed="${cur===k}"><span>${esc(l)}</span>${cur===k?ic('check','sm'):''}</button>`).join('')}</div>`;
+}
+const sortChip = ctx => { const on = ctx==='c' ? SF.c!=='az' : SF[ctx].sort!=='best';
+  return `<button class="chip txt sortbtn ${on?'on':''}" data-act="sortmenu" data-ctx="${ctx}" aria-expanded="${U.sortOpen===ctx}">Sort: ${esc(sortLabel(ctx))}${ic('down','sm')}</button>`; };
+// ids: everything loaded, so the "In stock" chip only shows when the store tells us stock
+function sortRow(ctx, ids){
+  const f=SF[ctx], hasStock=ids.some(id=>stockOf(P(id))), hasOwn=!!ownRe();
+  const t = (k, label) => `<button class="chip txt ${f[k]?'on':''}" data-act="sf" data-ctx="${ctx}" data-f="${k}" aria-pressed="${!!f[k]}">${label}</button>`;
+  return `<div class="chips sortrow" role="toolbar" aria-label="Sort and filter">${sortChip(ctx)}${t('sale','On sale')}${hasOwn||f.own?t('own','Store brand'):''}${hasStock||f.stock?t('stock','In stock'):''}${CAPS.map(c=>`<button class="chip txt ${f.cap===c?'on':''}" data-act="sfcap" data-ctx="${ctx}" data-c="${c}" aria-pressed="${f.cap===c}">Under $${c}</button>`).join('')}</div>${U.sortOpen===ctx?sortMenu(ctx):''}`;
+}
+const noMatchFilt = (ctx) => `<div class="empty card"><div class="art-lg">${ART.search}</div><h4>Nothing matches those filters</h4><p>${resMoreNote(ctx)}</p><button class="btn soft sm" data-act="sfclear" data-ctx="${ctx}">${ic('x','sm')} Clear filters</button></div>`;
+const resMoreNote = ctx => { const r = ctx==='pk' ? (STACK[STACK.length-1]||{}).arg?.res : U.cs&&U.cs.res; return r&&r.more ? 'Clear them, or load more results to look further.' : 'Try clearing them to see everything.'; };
+function sortRedraw(ctx){ if(ctx==='pk') drawSheet(null); else refresh(); }
+function catSort(items){
+  const az=(a,b)=>a.name.localeCompare(b.name);
+  const s=SF.c;
+  if(s==='most') return items.sort((a,b)=>(b.count||0)-(a.count||0) || az(a,b));
+  if(s==='recent') return items.sort((a,b)=>{ const u=a.last||'', v=b.last||''; if(u===v) return az(a,b); if(!u) return 1; if(!v) return -1; return u<v?1:-1; });
+  if(s==='list') return items.sort((a,b)=>(onList(b.name)-onList(a.name)) || az(a,b));
+  if(s==='fav') return items.sort((a,b)=>((favs(b.name).length>0)-(favs(a.name).length>0)) || az(a,b));
+  return items.sort(az);
+}
+
+/* ================= Recipes ================= */
+// Shared ingredients. Each one is checked the same way in every recipe, so "I have it" carries over.
+//   key: [name shown, section it goes in, words that match your items (| between), flags: b = pantry basic]
+// A word matches a whole word in an item or its chosen product ("egg" matches "Large Eggs").
+// Start a word with = to match only an item with exactly that name ("=cheese").
+const GI = {
+  tortilla:['Flour tortillas','bakery','tortilla'],
+  chicken:['Chicken','meat','chicken|rotisserie chicken'],
+  cheese:['Shredded cheese','dairy','shredded cheese|mexican cheese|cheddar|colby jack|monterey jack|mozzarella|=cheese'],
+  mozz:['Shredded mozzarella','dairy','mozzarella|pizza cheese|italian cheese|=cheese'],
+  provolone:['Provolone or mozzarella','dairy','provolone|mozzarella'],
+  parm:['Parmesan','dairy','parmesan|parmigiano'],
+  butter:['Butter','dairy','butter|margarine'],
+  milk:['Milk','dairy','milk'],
+  egg:['Eggs','dairy','egg'],
+  sourcream:['Sour cream','dairy','sour cream'],
+  salsa:['Salsa','condiments','salsa|picante'],
+  ranch:['Ranch dressing','condiments','ranch'],
+  ketchup:['Ketchup','condiments','ketchup'],
+  mayo:['Mayo','condiments','mayo|mayonnaise|miracle whip'],
+  soy:['Soy sauce','condiments','soy sauce'],
+  hot:['Hot sauce','condiments','sriracha|hot sauce|tabasco|cholula'],
+  honey:['Honey','condiments','honey'],
+  syrup:['Syrup','breakfast','syrup'],
+  pancake:['Pancake mix','breakfast','pancake|bisquick'],
+  bacon:['Bacon','meat','bacon'],
+  sausage:['Breakfast sausage','meat','sausage|chorizo'],
+  pepperoni:['Pepperoni','meat','pepperoni'],
+  meatballs:['Frozen meatballs','frozen','meatball'],
+  tenders:['Frozen chicken tenders','frozen','chicken tender|chicken strip|chicken nugget|popcorn chicken|chicken fries|breaded chicken'],
+  fries:['Frozen fries','frozen','fries|french fries|tater tot|crinkle fries'],
+  texas:['Frozen garlic Texas toast','frozen','texas toast|garlic toast'],
+  peas:['Frozen peas & carrots','frozen','peas and carrots|peas & carrots|mixed vegetables|frozen vegetables|peas'],
+  spaghetti:['Spaghetti','pantry','spaghetti|=pasta'],
+  fettuccine:['Fettuccine','pantry','fettuccine|linguine|=pasta'],
+  mac:['Boxed mac & cheese','pantry','mac & cheese|mac and cheese|mac n cheese|macaroni|kraft dinner'],
+  ramen:['Ramen noodles','pantry','ramen|instant noodles|maruchan|cup noodles|cup of noodles'],
+  sauce:['Pasta sauce','pantry','pasta sauce|spaghetti sauce|marinara|ragu|prego|rao'],
+  psauce:['Pizza sauce','pantry','pizza sauce|marinara|pasta sauce|spaghetti sauce'],
+  alfredo:['Alfredo sauce','pantry','alfredo'],
+  rice:['Rice','pantry','rice|minute rice|jasmine rice'],
+  pb:['Peanut butter','pantry','peanut butter|jif|skippy'],
+  nutella:['Nutella','pantry','nutella|hazelnut spread'],
+  sugar:['Sugar','pantry','sugar'],
+  tea:['Family-size tea bags (Luzianne)','drinks','luzianne|tea bag|tea bags|iced tea bags|=tea'],
+  bread:['Bread','bakery','bread|texas toast|sourdough|white bread|wheat bread'],
+  frbread:['French bread','bakery','french bread|italian bread|baguette'],
+  rolls:['Hoagie rolls','bakery','hoagie|sub roll|sub rolls|sub buns|french rolls'],
+  naan:['Naan','bakery','naan'],
+  onion:['Green onions','produce','green onion|scallion'],
+  lettuce:['Lettuce','produce','lettuce|romaine|iceberg|salad mix'],
+  tomato:['Tomato','produce','tomato|roma tomatoes|grape tomatoes'],
+  garlic:['Garlic','produce','garlic|minced garlic|garlic powder'],
+  banana:['Bananas','produce','banana'],
+  berries:['Strawberries','produce','strawberry|strawberries'],
+  lemon:['Lemon','produce','lemon'],
+  broccoli:['Broccoli','produce','broccoli'],
+  salt:['Salt','pantry','salt','b'],
+  pepper:['Black pepper','pantry','black pepper|=pepper','b'],
+  oil:['Cooking oil','pantry','vegetable oil|olive oil|canola oil|cooking spray|=oil','b'],
+  water:['Water','drinks','=water','b'],
+};
+// Recipes. To add one, copy an entry. In ing: [ingredient key, amount, 'o' if optional].
+const RECIPES = [
+  {id:'quesadillas', name:'Chicken quesadillas', emo:'🌮', time:20, serves:4, main:'chicken',
+    ing:[['tortilla','8 large'],['chicken','2 cups cooked, shredded'],['cheese','2 cups'],['butter','2 tbsp'],['salsa','for dipping','o'],['sourcream','for dipping','o']],
+    steps:['Melt a little butter in a large skillet over medium heat.','Lay a tortilla in the pan. Cover half of it with cheese and chicken, then a little more cheese.','Fold it over and cook 2–3 minutes a side, until golden and the cheese melts.','Cut into wedges and serve with salsa and sour cream.']},
+  {id:'spag-meatballs', name:'Spaghetti & meatballs', emo:'🍝', time:30, serves:4, main:'meatballs',
+    ing:[['spaghetti','1 lb'],['meatballs','24 (about 1 bag)'],['sauce','1 jar (24 oz)'],['parm','to taste','o'],['salt','for the pasta water']],
+    steps:['Bring a big pot of salted water to a boil.','Warm the sauce in a saucepan, add the frozen meatballs, cover, and simmer 15–20 minutes, stirring now and then.','Cook the spaghetti as the box says, then drain.','Top the spaghetti with meatballs and sauce, and finish with Parmesan.']},
+  {id:'bacon-pancakes', name:'Bacon & pancake breakfast', emo:'🥞', time:25, serves:4, main:'pancake',
+    ing:[['pancake','2 cups'],['bacon','8 slices'],['egg','1'],['milk','1¼ cups'],['syrup','for serving'],['butter','for serving','o'],['oil','for the pan']],
+    steps:['Lay the bacon on a foil-lined pan and bake at 400°F for 15–18 minutes, until crisp.','Whisk the pancake mix, milk and egg until just mixed. A few lumps are fine.','Heat a lightly oiled skillet over medium. Pour ¼ cup of batter per pancake.','Flip when bubbles pop on top, about 2 minutes, and cook 1 minute more.','Serve stacked with butter, syrup and the bacon.']},
+  {id:'ramen', name:'Upgraded ramen', emo:'🍜', time:10, serves:1, main:'ramen',
+    ing:[['ramen','1 pack'],['egg','1'],['onion','2, sliced'],['water','2 cups'],['soy','1 tsp','o'],['hot','a few drops','o']],
+    steps:['Bring the water to a boil and gently lower in the egg. Cook 6½ minutes for a jammy yolk.','Move the egg to cold water. Add the noodles to the pot and cook 3 minutes.','Stir in the seasoning packet and soy sauce.','Peel and halve the egg. Top the bowl with it, the green onions and hot sauce.']},
+  {id:'texas-pizza', name:'Garlic Texas toast pizzas', emo:'🍕', time:15, serves:4, main:'texas',
+    ing:[['texas','8 slices'],['psauce','½ cup'],['mozz','1 cup'],['pepperoni','24 slices','o']],
+    steps:['Heat the oven to 425°F and lay the frozen toast on a baking sheet.','Bake 5 minutes, until the tops just start to brown.','Spread each slice with sauce, then add cheese and pepperoni.','Bake 4–5 minutes more, until the cheese bubbles.']},
+  {id:'naan-pizza', name:'Naan pizzas', emo:'🫓', time:15, serves:2, main:'naan',
+    ing:[['naan','2'],['psauce','⅓ cup'],['mozz','1 cup'],['pepperoni','16 slices','o'],['oil','a drizzle']],
+    steps:['Heat the oven to 425°F. Put the naan on a baking sheet and brush the edges with oil.','Spread with sauce, then top with cheese and pepperoni.','Bake 8–10 minutes, until the cheese melts and the edges crisp.','Let it sit a minute, then slice.']},
+  {id:'bacon-mac', name:'Bacon mac & cheese', emo:'🧀', time:25, serves:4, main:'bacon',
+    ing:[['mac','2 boxes'],['bacon','6 slices'],['milk','½ cup'],['butter','4 tbsp'],['cheese','1 cup','o'],['salt','for the pasta water']],
+    steps:['Cook the bacon in a skillet until crisp. Drain on a paper towel and crumble.','Boil the macaroni in salted water as the box says, then drain.','Stir in the butter, milk and cheese packets, plus the shredded cheese.','Fold in the bacon and serve right away.']},
+  {id:'oven-chicken', name:'Crispy oven chicken & fries with ranch', emo:'🍗', time:35, serves:4, main:'tenders',
+    ing:[['tenders','1 bag'],['fries','1 bag'],['ranch','for dipping'],['ketchup','for dipping','o']],
+    steps:['Heat the oven as the bags say (usually 425°F).','Spread the fries on one sheet pan and the chicken on another, in single layers.','Bake, flipping halfway, until both are golden and crisp, about 20–25 minutes.','Serve with ranch and ketchup for dipping.']},
+  {id:'ranch-wraps', name:'Chicken ranch wraps', emo:'🌯', time:15, serves:4, main:'chicken',
+    ing:[['tortilla','4 large'],['chicken','2 cups cooked, sliced'],['ranch','¼ cup'],['lettuce','2 cups, shredded'],['cheese','1 cup'],['bacon','4 slices, cooked','o'],['tomato','1, diced','o']],
+    steps:['Warm the tortillas for a few seconds so they fold without cracking.','Spread each with ranch.','Add lettuce, chicken, cheese, and bacon and tomato if you have them.','Fold in the sides, roll up tight, and cut in half.']},
+  {id:'meatball-subs', name:'Meatball subs', emo:'🥖', time:25, serves:4, main:'meatballs',
+    ing:[['rolls','4'],['meatballs','16'],['sauce','1½ cups'],['provolone','4 slices or 1 cup'],['parm','a sprinkle','o']],
+    steps:['Simmer the meatballs in the sauce, covered, for 15 minutes.','Heat the oven to 400°F. Split the rolls and toast them open for 3 minutes.','Fill each roll with meatballs and sauce, and top with cheese.','Bake 4–5 minutes, until the cheese melts. Add Parmesan.']},
+  {id:'sweet-tea', name:'Southern sweet tea', emo:'🧋', time:15, serves:8, main:'tea',
+    ing:[['tea','3 family-size bags'],['sugar','1 cup'],['water','1 gallon'],['lemon','for serving','o']],
+    steps:['Bring 4 cups of water to a boil, then take it off the heat.','Add the tea bags and steep 10–15 minutes. Lift them out without squeezing, so it isn’t bitter.','Stir in the sugar while the tea is hot, until it dissolves.','Pour into a pitcher, add 12 cups of cold water, and chill. Serve over ice with lemon.']},
+  {id:'nutella-toast', name:'Nutella toast', emo:'🍫', time:5, serves:1, main:'nutella',
+    ing:[['bread','2 slices'],['nutella','2 tbsp'],['banana','½, sliced','o'],['berries','a few, sliced','o']],
+    steps:['Toast the bread until golden.','Spread on the Nutella while the toast is warm.','Top with banana or strawberries if you have them.']},
+  {id:'pb-banana', name:'PB & banana toast', emo:'🍌', time:5, serves:1, main:'pb',
+    ing:[['bread','2 slices'],['pb','2 tbsp'],['banana','1, sliced'],['honey','a drizzle','o']],
+    steps:['Toast the bread.','Spread with peanut butter.','Layer on the banana slices and drizzle with honey.']},
+  {id:'alfredo', name:'Chicken alfredo', emo:'🍝', time:25, serves:4, main:'chicken',
+    ing:[['fettuccine','1 lb'],['alfredo','1 jar (15 oz)'],['chicken','2 cups cooked, sliced'],['parm','to taste','o'],['broccoli','2 cups florets','o'],['salt','for the pasta water']],
+    steps:['Cook the fettuccine in salted water as the box says. Add the broccoli for the last 3 minutes.','Drain, saving ½ cup of the pasta water.','Warm the alfredo sauce and chicken in the pot, then toss in the pasta.','Loosen with a splash of pasta water if needed, and top with Parmesan.']},
+  {id:'blt', name:'BLTs', emo:'🥪', time:15, serves:2, main:'bacon',
+    ing:[['bacon','8 slices'],['bread','4 slices'],['lettuce','4 leaves'],['tomato','1, sliced'],['mayo','2 tbsp'],['pepper','a pinch']],
+    steps:['Cook the bacon until crisp and drain on a paper towel.','Toast the bread and spread with mayo.','Layer lettuce, tomato (with a pinch of pepper) and bacon.','Top with the other slice and cut in half.']},
+  {id:'garlic-bread', name:'Cheesy garlic bread', emo:'🧄', time:15, serves:6, main:'frbread',
+    ing:[['frbread','1 loaf'],['butter','4 tbsp, soft'],['garlic','3 cloves, minced (or 1 tsp powder)'],['mozz','1 cup'],['parm','2 tbsp','o']],
+    steps:['Heat the oven to 400°F. Split the loaf in half lengthwise.','Mix the butter and garlic, and spread it over the cut sides.','Top with mozzarella and Parmesan.','Bake 10–12 minutes, until bubbly, then slice.']},
+  {id:'fried-rice', name:'Chicken fried rice', emo:'🍚', time:25, serves:4, main:'chicken',
+    ing:[['rice','3 cups cooked (cold is best)'],['chicken','1½ cups cooked, diced'],['egg','2'],['peas','1 cup'],['soy','3 tbsp'],['onion','2, sliced','o'],['oil','2 tbsp']],
+    steps:['Heat the oil in a large skillet over medium-high.','Scramble the eggs, then push them to the side.','Add the peas and carrots and cook 2 minutes. Add the rice and chicken.','Stir-fry 4–5 minutes, until hot. Add the soy sauce and green onions, and toss.']},
+  {id:'breakfast-tacos', name:'Breakfast tacos', emo:'🌮', time:15, serves:4, main:'egg',
+    ing:[['tortilla','8 small'],['egg','6'],['bacon','6 slices (or sausage)'],['cheese','1 cup'],['salsa','for topping','o'],['hot','to taste','o'],['butter','1 tbsp','o']],
+    steps:['Cook the bacon until crisp and chop it.','Whisk the eggs and scramble them in butter over medium-low until just set.','Warm the tortillas in a dry pan.','Fill with eggs, bacon and cheese. Top with salsa or hot sauce.']},
+];
+const RBY = Object.fromEntries(RECIPES.map(r=>[r.id, r]));
+const ING = {};   // compiled ingredient matchers, by key
+for(const [k,[n,cat,words,fl]] of Object.entries(GI)){
+  const ex=[], parts=[];
+  for(const w of String(words).split('|').map(s=>s.trim()).filter(Boolean)){ if(w[0]==='=') ex.push(key(w.slice(1))); else parts.push(key(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')); }
+  ING[k] = {k, n, cat, b:fl==='b', ex, re: parts.length ? new RegExp('(^|[^a-z])(' + parts.join('|') + ')(s|es)?([^a-z]|$)') : null};
+}
+// Pantry basics and the main ingredients you can tap to filter by
+const MAINS = [['Chicken',['chicken','tenders']],['Bacon',['bacon']],['Meatballs',['meatballs']],['Ramen',['ramen']],['Spaghetti',['spaghetti']],['Tortillas',['tortilla']],['Pancakes',['pancake']],['Naan',['naan']],['Eggs',['egg']],['Bread',['bread','frbread','texas','rolls']],['Pasta',['spaghetti','fettuccine','mac']],['Cheese',['cheese','mozz','provolone','parm']],['Tea',['tea']]];
+// does an item (its name, plus the product chosen for it) count as this ingredient?
+const ingHit = (g, hay) => { const parts=hay.split(' | '); return g.ex.includes(parts[0]) || (!!g.re && g.re.test(hay)); };
+const hayOf = name => { const p=P(choice(name)); return key(name) + (p ? ' | ' + key(cleanName(p)) : ''); };
+// What's in your kitchen: checked off on the list, bought in the last 3 weeks, or what you told us.
+function haveIdx(){
+  const cut=isoDay(21), recent=[], done=[], open=[];
+  for(const c of Object.values(S.cat)) if(c.last && c.last>=cut) recent.push(hayOf(c.name));
+  for(const t of S.trips){ if(!(t.date>=cut)) continue; for(const i of t.items) recent.push(key(i.name)); }
+  for(const i of S.list) (i.done?done:open).push(hayOf(i.name));
+  return {recent, done, open};
+}
+const kitchen = () => (S.kitchen && typeof S.kitchen==='object' && !Array.isArray(S.kitchen)) ? S.kitchen : {};
+function boughtSince(g, d){
+  return S.trips.some(t=>t.date>d && t.items.some(i=>ingHit(g,key(i.name)))) || Object.values(S.cat).some(c=>c.last && c.last>d && ingHit(g,key(c.name)));
+}
+// 'have' | 'list' | 'need'
+function ingStatus(g, hv){
+  if(hv.done.some(h=>ingHit(g,h))) return 'have';
+  const kc=kitchen()[g.k], onl=hv.open.some(h=>ingHit(g,h));
+  if(kc && kc.s==='need' && !boughtSince(g, kc.d)) return onl?'list':'need';
+  if(kc && kc.s==='have' && kc.d>=isoDay(30)) return 'have';
+  if(g.b) return 'have';
+  if(onl) return 'list';
+  if(hv.recent.some(h=>ingHit(g,h))) return 'have';
+  return 'need';
+}
+function rEval(r, hv){
+  const rows = r.ing.map(([k,q,f])=>({g:ING[k], q:q||'', o:f==='o'})).filter(x=>x.g).map(x=>({...x, s:ingStatus(x.g,hv)}));
+  const req = rows.filter(x=>!x.o);
+  return {r, rows, req, miss:req.filter(x=>x.s!=='have'), need:req.filter(x=>x.s==='need'), score:req.filter(x=>x.s==='have'&&!x.g.b).length};
+}
+const rUses = (r, name) => { const h=hayOf(name); return r.ing.some(([k])=>ING[k]&&ingHit(ING[k],h)) || rMatch(r, key(name)); };
+const rHay = r => key([r.name, ...r.ing.map(([k])=>ING[k]?ING[k].n+' '+GI[k][2].replace(/[|=]/g,' '):'')].join(' '));
+const rMatch = (r, q) => !q || q.split(' ').every(w=>rHay(r).includes(w));
+const rTag = (r, t) => { const m=MAINS.find(x=>x[0]===t); return !m || r.ing.some(([k])=>m[1].includes(k)); };
+const isSaved = id => Array.isArray(S.rsaved) && S.rsaved.includes(id);
+// The main ingredient's photo (yours, or the product you picked), else drawn art
+function recipePic(r, cls){
+  const g=ING[r.main];
+  const c = g && Object.values(S.cat).filter(c=>ingHit(g, hayOf(c.name))).sort((a,b)=>(b.count||0)-(a.count||0)).find(c=>okPhoto(c.photo) || (P(choice(c.name))||{}).img);
+  if(c){ const src = okPhoto(c.photo) ? c.photo : P(choice(c.name)).img; return `<span class="${cls} ph">${imgTag(src, c.name, c.cat, cls!=='rbig')}<i class="remo" aria-hidden="true">${r.emo}</i></span>`; }
+  return `<span class="${cls} rart" style="--rc:var(--cat-${g?g.cat:'other'},var(--cat-other))" aria-hidden="true"><i>${r.emo}</i></span>`;
+}
+function rcard(e){
+  const r=e.r, sv=isSaved(r.id);
+  const st = !e.miss.length ? `<span class="rst ok">${ic('check','sm')}You have everything</span>`
+    : `<span class="rst ${e.need.length?'':'lst'}">${e.need.length?'Need ':'On your list: '}${e.miss.slice(0,3).map(x=>esc(x.g.n)+(x.s==='list'&&e.need.length?' (on list)':'')).join(', ')}${e.miss.length>3?` +${e.miss.length-3}`:''}</span>`;
+  return `<button class="rcard" data-act="recipe" data-id="${r.id}">${recipePic(r,'rpic')}<span class="rtx"><b>${esc(r.name)}</b><small class="num">${r.time} min · Serves ${r.serves}${sv?' · ♥ Saved':''}</small>${st}</span>${ic('right','sm')}</button>`;
+}
+function screenRecipes(){
+  return deco('recipes') + topBar('Recipes', {left:'<span style="width:40px"></span>', right:'<span style="width:40px"></span>'})
+   + `<div class="pad"><div class="titleblk"><h1 class="big">Recipes</h1><p class="lede">Meals you can make from what you already buy.</p></div>
+     <form class="srch" id="rform" role="search">${ic('search')}<label class="vh" for="rq">Search recipes</label><input id="rq" value="${esc(U.rq)}" placeholder="Recipe or ingredient, like chicken" enterkeyhint="search" autocomplete="off"><button type="button" class="x" id="rqx" data-act="rqclear" aria-label="Clear" ${U.rq?'':'hidden'}>${ic('x','sm')}</button></form>
+     </div><div class="pad" id="body">${bodyRecipes()}</div>`;
+}
+function mainChips(){
+  const names = Object.values(S.cat).map(c=>hayOf(c.name));
+  const buys = m => m[1].some(k=>names.some(h=>ingHit(ING[k],h)));
+  const ms = MAINS.map((m,i)=>({m, i, b:buys(m)})).sort((a,b)=>(b.b-a.b)||(a.i-b.i));
+  return `<div class="chips" style="margin-top:0" role="group" aria-label="Main ingredient">${U.rfor?`<button class="chip txt on" data-act="rforclear" aria-label="Stop showing only recipes with ${esc(U.rfor)}">With ${esc(U.rfor)} ${ic('x','sm')}</button>`:''}${ms.map(({m})=>`<button class="chip txt ${U.rtag===m[0]?'on':''}" data-act="rtag" data-t="${esc(m[0])}" aria-pressed="${U.rtag===m[0]}">${esc(m[0])}</button>`).join('')}</div>`;
+}
+const rsec = (title, sub, list) => `<section class="sec"><div class="sech"><h3>${esc(title)}</h3><span class="ct">${sub}</span></div><div class="rlist">${list.map(rcard).join('')}</div></section>`;
+function bodyRecipes(){
+  const hv=haveIdx(), ev=RECIPES.map(r=>rEval(r,hv)), q=key(U.rq||'');
+  const ready = (a,b)=>(a.miss.length-b.miss.length)||(b.score-a.score)||a.r.name.localeCompare(b.r.name);
+  let h = mainChips();
+  if(q || U.rtag || U.rfor){
+    const list = ev.filter(e=>rMatch(e.r,q) && rTag(e.r,U.rtag) && (!U.rfor || rUses(e.r,U.rfor))).sort(ready);
+    h += `<div class="lbl">${list.length} recipe${list.length===1?'':'s'}${U.rtag?' with '+esc(U.rtag.toLowerCase()):''}<span class="sp"></span></div>`;
+    if(list.length) return h + `<div class="rlist">${list.map(rcard).join('')}</div>`;
+    const what = U.rq.trim() || U.rtag || U.rfor || '';
+    return h + `<div class="empty card"><div class="art-lg">${ART.search}</div><h4>No recipes${what?` with “${esc(what)}”`:''} yet</h4><p>We have ${RECIPES.length} built-in recipes. Try another ingredient, or look for more online.</p><div class="rbtns"><button class="btn soft sm" data-act="rclear">Show all recipes</button>${what?`<a class="btn plain sm" href="https://www.google.com/search?q=${encodeURIComponent(what+' recipe')}" target="_blank" rel="noopener">${ic('ext','sm')} More online</a>`:''}</div></div>`;
+  }
+  const saved = ev.filter(e=>isSaved(e.r.id));
+  const rd = ev.filter(e=>!e.miss.length && e.score>0).sort(ready);
+  const near = ev.filter(e=>e.miss.length>=1 && e.miss.length<=2 && e.score>0).sort(ready);
+  const used = new Set([...rd,...near].map(e=>e.r.id));
+  if(saved.length) h += rsec('Saved', saved.length, saved);
+  if(rd.length) h += rsec('Ready to cook', 'You have everything', rd);
+  if(near.length) h += rsec('Missing 1–2 things', near.length, near);
+  if(!rd.length && !near.length) h += `<div class="empty card" style="margin-top:18px"><div class="art-lg">${ART.basket}</div><h4>Nothing’s ready to cook yet</h4><p>Finish a trip or check things off, and recipes you can make show up here. You can also open a recipe and tap what you already have.</p></div>`;
+  const more = ev.filter(e=>!used.has(e.r.id)).sort(ready);
+  if(more.length) h += rsec(rd.length||near.length?'More recipes':'All recipes', more.length, more);
+  h += `<p class="hint">${ic('info','sm')}<span>“Have” comes from what you checked off, bought in the last 3 weeks, or told us in a recipe. Salt, pepper, oil and water count as on hand.</span></p>`;
+  return h;
+}
+function recipeSheet(arg){
+  const r=RBY[arg.id]; if(!r) return {title:'Recipe not found', sub:'', body:'<p class="hint">It may have been removed.</p>'};
+  const e=rEval(r,haveIdx()), sv=isSaved(r.id), steps=U.rsteps[r.id]||[];
+  const nHave=e.req.filter(x=>x.s==='have').length;
+  let b = `<div class="rhero">${recipePic(r,'rbig')}</div>
+    <div class="rmeta"><span>${ic('clock','sm')}<span class="num">${r.time} min</span></span><span>${ic('bowl','sm')}Serves <span class="num">${r.serves}</span></span><span class="sp"></span><button class="btn sm ${sv?'soft':'plain'} rsave" data-act="rsave" data-id="${r.id}" aria-pressed="${sv}">${ic('heart','sm'+(sv?' fill':''))} ${sv?'Saved':'Save'}</button></div>`;
+  b += `<div class="lbl">Ingredients<span class="sp"></span><span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">You have ${nHave} of ${e.req.length}</span></div>
+    <div class="ings card">${e.rows.map(x=>`<button class="ingr ${x.s}" data-act="ingtap" data-id="${r.id}" data-k="${x.g.k}" aria-label="${esc(x.g.n)}: ${x.s==='have'?'you have it':x.s==='list'?'on your list':'you need it'}. Tap to change."><span class="dot" aria-hidden="true">${x.s==='have'?ic('check','sm'):x.s==='list'?ic('list','sm'):ic('plus','sm')}</span><span class="tx"><b>${esc(x.g.n)}</b><small>${esc(x.q)}${x.o?' · optional':''}</small></span><span class="pill">${x.s==='have'?'Have':x.s==='list'?'On list':'Need'}</span></button>`).join('')}</div>
+    <p class="hint">${ic('info','sm')}<span>Tap an ingredient to say you have it or need it. We’ll remember for every recipe.</span></p>`;
+  b += `<div class="lbl">Steps<span class="sp"></span>${steps.length?`<span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">${steps.length} of ${r.steps.length} done</span>`:''}</div><ol class="rsteps">${r.steps.map((s,i)=>`<li><button class="rstep ${steps.includes(i)?'done':''}" data-act="rstep" data-id="${r.id}" data-i="${i}" aria-pressed="${steps.includes(i)}"><span class="n num">${steps.includes(i)?ic('check','sm'):i+1}</span><span class="tx">${esc(s)}</span></button></li>`).join('')}</ol>`;
+  const n=e.need.length;
+  const foot = n ? `<button class="btn primary block" data-act="radd" data-id="${r.id}">${ic('plus')} Add ${n} missing item${n>1?'s':''} to my list</button>`
+    : `<button class="btn soft block" disabled>${ic('check')} ${e.miss.length?'The rest is on your list':'You have everything'}</button>`;
+  return {title:r.name, sub:'', body:b, foot};
+}
+// Adds what a recipe still needs: your catalog item for it (so your favorite product comes along), or a new one in the right section.
+function addMissing(r){
+  const e=rEval(r,haveIdx()), made=[];
+  for(const x of e.need){
+    const c = Object.values(S.cat).filter(c=>ingHit(x.g, hayOf(c.name))).sort((a,b)=>(b.count||0)-(a.count||0))[0];
+    const nm = c ? c.name : x.g.n, had = S.list.some(i=>key(i.name)===key(nm));
+    const it = addItem(nm, {cat:c?c.cat:x.g.cat});
+    if(it && !had) made.push(it.id);
+    // a "need" from the kitchen check is answered by putting it on the list
+  }
+  return made;
 }
 
 /* ================= History ================= */
@@ -2260,12 +2653,12 @@ function tourSheet(){
 }
 
 /* ================= sheet engine ================= */
-const SHEETS = {linkq:linkSheet, cloud:cloudSheet, meal:mealSheet, item:itemSheet, picker:pickerSheet, detail:detailSheet, stores:storeSheet, menu:menuSheet, clear:clearSheet, finish:finishSheet, switchq:switchSheet, settings:settingsSheet, tour:tourSheet, install:installSheet, add:addSheet};
+const SHEETS = {recipe:recipeSheet, linkq:linkSheet, cloud:cloudSheet, meal:mealSheet, item:itemSheet, picker:pickerSheet, detail:detailSheet, stores:storeSheet, menu:menuSheet, clear:clearSheet, finish:finishSheet, switchq:switchSheet, settings:settingsSheet, tour:tourSheet, install:installSheet, add:addSheet};
 const DLG = new Set(['menu','clear','finish','switchq','linkq']);   // small menus and confirmations scale in; content sheets slide up
 let STACK = [];
 function drawSheet(anim){
   const sh=$('#sheet'), top=STACK[STACK.length-1]; if(!top) return;
-  sh.classList.toggle('dlg', DLG.has(top.type)); sh.classList.toggle('tall', top.type==='picker');
+  sh.classList.toggle('dlg', DLG.has(top.type)); sh.classList.toggle('tall', top.type==='picker'||top.type==='recipe');
   const prevBody = sh.querySelector('.shb'), keep = anim===null && prevBody ? prevBody.scrollTop : 0;
   const v = SHEETS[top.type](top.arg);
   const lead = STACK.length>1 ? `<button class="ibtn" data-act="back" aria-label="Back">${ic('left')}</button>` : '';
@@ -2433,6 +2826,27 @@ document.addEventListener('click', e=>{
   const a=el.dataset.act, top=STACK[STACK.length-1];
   const name=el.dataset.n, id=el.dataset.id;
   switch(a){
+    case 'sortmenu': { const c=el.dataset.ctx; U.sortOpen = U.sortOpen===c?null:c; sortRedraw(c); break; }
+    case 'sortpick': { const c=el.dataset.ctx, s=el.dataset.s; if(c==='c') SF.c=s; else SF[c].sort=s; U.sortOpen=null; saveSF(); sortRedraw(c); break; }
+    case 'sf': { const c=el.dataset.ctx, f=el.dataset.f; if(!SF[c]||!(f in SF[c])) break; SF[c][f]=!SF[c][f]; saveSF(); sortRedraw(c); break; }
+    case 'sfcap': { const c=el.dataset.ctx, v=+el.dataset.c; if(!SF[c]) break; SF[c].cap = SF[c].cap===v?0:v; saveSF(); sortRedraw(c); break; }
+    case 'sfclear': { const c=el.dataset.ctx; if(!SF[c]) break; Object.assign(SF[c], {sale:false, own:false, stock:false, cap:0}); saveSF(); sortRedraw(c); break; }
+    case 'recipe': openSheet('recipe',{id}, $('#sheet').classList.contains('on')); break;
+    case 'rtag': { const t=el.dataset.t; U.rtag = U.rtag===t?null:t; refresh(); break; }
+    case 'rforclear': U.rfor=null; refresh(); break;
+    case 'rqclear': { U.rq=''; const f=$('#rq'); if(f){ f.value=''; f.focus(); } const x=$('#rqx'); if(x) x.hidden=true; refresh(); break; }
+    case 'rclear': U.rq=''; U.rtag=null; U.rfor=null; renderScreen(); break;
+    case 'rwith': { closeSheet(); U.rfor=name; U.rq=''; U.rtag=null; U.scroll.recipes=0; if(U.tab==='recipes') renderScreen(); else go('recipes'); break; }
+    case 'rsave': { const was=isSaved(id);
+      act(was?'Removed from saved recipes':'Saved to your recipes', 'heart', ()=>{ const prev=Array.isArray(S.rsaved)?S.rsaved.slice():null; S.rsaved = was ? (prev||[]).filter(x=>x!==id) : [id, ...(prev||[])]; return ()=>{ if(prev) S.rsaved=prev; else delete S.rsaved; }; });
+      refreshSheet(); break; }
+    case 'rstep': { const i=+el.dataset.i, s=U.rsteps[id]=U.rsteps[id]||[], j=s.indexOf(i); if(j>=0) s.splice(j,1); else s.push(i); refreshSheet(); break; }
+    case 'ingtap': { const g=ING[el.dataset.k]; if(!RBY[id]||!g) break; const to = ingStatus(g, haveIdx())==='have' ? 'need' : 'have';
+      act(to==='have'?`Got it: you have ${g.n.toLowerCase()}`:`Marked ${g.n.toLowerCase()} as needed`, to==='have'?'check':'cart', ()=>{ const had=S.kitchen&&typeof S.kitchen==='object'&&!Array.isArray(S.kitchen), prev=had?S.kitchen[g.k]:undefined; if(!had) S.kitchen={}; S.kitchen[g.k]={s:to, d:isoDay(0)}; return ()=>{ if(prev) S.kitchen[g.k]=prev; else delete S.kitchen[g.k]; }; });
+      refreshSheet(); break; }
+    case 'radd': { const r=RBY[id]; if(!r) break; const made=addMissing(r); refresh(); refreshSheet();
+      if(!made.length){ toast('Already on your list',{icon:'info'}); break; }
+      toast(`Added ${made.length} item${made.length>1?'s':''} to your list`,{icon:'cart', undo:()=>{ S.list=S.list.filter(x=>!made.includes(x.id)); save(); refresh(); refreshSheet(); toast('Undone',{icon:'refresh'}); }}); break; }
     case 'tab': go(el.dataset.t); break;
     case 'item': openSheet('item',{id}); break;
     case 'tick': e.stopPropagation(); tick(id); break;
@@ -2497,7 +2911,7 @@ document.addEventListener('click', e=>{
     case 'unmiss': { const it=S.list.find(i=>i.id===top.arg.id); delete it.miss; save(); refreshSheet(); toast(`${it.name} is back on your list`,{icon:'refresh'}); break; }
     case 'rmcat': { const nm=top.arg.name; closeSheet(); removeCat(nm); break; }
     case 'picker': openSheet('picker',{name, q:null, n:8}, true); break;
-    case 'pmore': { const st=top.arg; st.n+=8; if(st.res && st.n>=resIds(st.res).length && st.res.more) loadMore(st.res, ()=>redrawIf(st)); drawSheet(null); break; }
+    case 'pmore': { const st=top.arg; st.n+=8; if(st.res && st.n>=U.pkN && st.res.more) loadMore(st.res, ()=>redrawIf(st)); drawSheet(null); break; }
     case 'pretry': top.arg.res=null; drawSheet(null); break;
     case 'dretry': U.det.delete(id); drawSheet(null); break;
     case 'pany': { const st=top.arg; if(!st.res) break; st.n=Math.max(st.n, resIds(st.res).length+8); anyStore(st.res, ()=>redrawIf(st)); break; }
@@ -2524,7 +2938,7 @@ document.addEventListener('click', e=>{
     case 'krun': runKroger(U.cq); break;
     case 'kretry': if(U.cs) runKroger(U.cs.q); break;
     case 'kclose': U.cs=null; refresh(); break;
-    case 'kmore': { const cs=U.cs; if(!cs) break; cs.n+=6; if(cs.n>=resIds(cs.res).length && cs.res.more) loadMore(cs.res, ()=>refreshCat()); refresh(); break; }
+    case 'kmore': { const cs=U.cs; if(!cs) break; cs.n+=6; if(cs.n>=U.krN && cs.res.more) loadMore(cs.res, ()=>refreshCat()); refresh(); break; }
     case 'kadd': { const g=generalOf(id); const it=addItem(g,{pid:id, cat:genCat(g)}); refresh(); toast(`Added ${g} (${CATN[it.cat]}) with this product`,{undo:()=>{ S.list=S.list.filter(x=>x.id!==it.id); save(); refresh(); }}); break; }
     case 'kfav': { const g=generalOf(id), {on, st}=toggleFav(g, id, genCat(g)); save(); refresh(); toast(on?`Removed from ${g} favorites`:`Saved as a ${st} ${g.toLowerCase()} favorite. Your current pick didn’t change`,{icon:on?'x':'check'}); break; }
     case 'catitem': if(!U.cedit) openSheet('item',{name}); break;

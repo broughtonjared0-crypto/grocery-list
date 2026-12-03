@@ -113,7 +113,7 @@ async function search(url, env, ctx, allowed) {
   let start = parseInt(url.searchParams.get('start') || '0', 10);
   start = Math.min(250, Math.max(0, Number.isFinite(start) ? start : 0));   // Kroger pages up to 250 results
 
-  const data = await cached(`search3:${loc}:${limit}:${start}:${q.toLowerCase()}`, SEARCH_TTL, url, ctx, async () => {
+  const data = await cached(`search4:${loc}:${limit}:${start}:${q.toLowerCase()}`, SEARCH_TTL, url, ctx, async () => {
     const params = { 'filter.term': q, 'filter.limit': String(limit) };
     if (start) params['filter.start'] = String(start);
     if (loc) params['filter.locationId'] = loc;
@@ -511,6 +511,7 @@ function mapProduct(p, origin) {
     rating: num(p.ratingsAndReviews && p.ratingsAndReviews.averageOverallRating),
     reviews: num(p.ratingsAndReviews && p.ratingsAndReviews.totalReviewCount),
     aisle: mapAisle(p.aisleLocations),
+    stock: (item.inventory && item.inventory.stockLevel) || null,
   };
 }
 function mapAisle(list) {

@@ -12,7 +12,7 @@ const IMG = upc => ['thumbnail', 'small', 'medium', 'large', 'xlarge']
 const PRODUCTS = [
   { productId: '0001111041700', upc: '0001111041700', brand: 'Kroger', description: 'Kroger® 2% Reduced Fat Milk', size: '1 gal', regular: 3.49, promo: 2.99 },
   { productId: '0001111041600', upc: '0001111041600', brand: 'Kroger', description: 'Kroger® Vitamin D Whole Milk', size: '1 gal', regular: 3.59, promo: 0 },
-  { productId: '0007225003706', upc: '0007225003706', brand: 'Fairlife', description: 'fairlife® 2% Reduced Fat Ultra-Filtered Milk', size: '52 fl oz', regular: 4.99, promo: 0, badImage: true },
+  { productId: '0007225003706', upc: '0007225003706', brand: 'Fairlife', description: 'fairlife® 2% Reduced Fat Ultra-Filtered Milk', size: '52 fl oz', regular: 4.99, promo: 0, badImage: true, stock: 'TEMPORARILY_OUT_OF_STOCK' },
   { productId: '0001111008741', upc: '0001111008741', brand: 'Kroger', description: 'Kroger® Round Top White Bread', size: '20 oz', regular: 1.79, promo: 1.25, noImage: true },
   { productId: '0001111097975', upc: '0001111097975', brand: 'Kroger', description: 'Kroger® Thick Cut Bacon', size: '16 oz', regular: 6.99, promo: 5.49 },
   { productId: '0004470036245', upc: '0004470036245', brand: 'Oscar Mayer', description: 'Oscar Mayer Original Bacon', size: '16 oz', regular: 7.49, promo: 0 },
@@ -74,7 +74,7 @@ http.createServer((req, res) => {
           { perspective: 'back', sizes: IMG('0000000000000') },
           { perspective: 'front', featured: true, sizes: IMG(p.badImage ? '0009999999999' : p.upc) },
         ],
-        items: [{ itemId: p.upc, size: p.size, soldBy: 'UNIT', ...(loc ? { price: { regular: p.regular, promo: p.promo } } : {}) }],
+        items: [{ itemId: p.upc, size: p.size, soldBy: 'UNIT', ...(loc ? { price: { regular: p.regular, promo: p.promo }, inventory: { stockLevel: p.stock || 'HIGH' } } : {}) }],
       })),
       meta: { pagination: { start: 0, limit, total: hits.length } },
     });
