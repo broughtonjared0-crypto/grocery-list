@@ -1019,6 +1019,23 @@ html,body{overflow:hidden;background:var(--bg)}
 .rstep.done .tx{text-decoration:line-through;color:var(--ink-3)}
 .rstep.done .n{background:var(--basil);color:var(--on-basil)}
 .rbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.cacts{display:flex;align-items:center;gap:6px}
+.pbtn{display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 10px 0 7px;border-radius:11px;font-size:0.78125rem;font-weight:700;background:var(--lemon-soft);color:var(--lemon-ink);white-space:nowrap;transition:transform .2s var(--spring)}
+.pbtn:active{transform:scale(.92)}
+.pbtn .i{width:15px;height:15px}
+.pbtn.on{background:var(--sunken);color:var(--ink-2)}
+.cacts .addbtn{width:38px;height:38px}
+.cacts .onl{width:38px;height:38px;padding:0;justify-content:center}
+.pnew{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--lemon-soft);color:var(--lemon-ink);flex:none}
+.tools{padding:12px 14px 14px}
+.tnote{margin:0 0 10px;font-size:0.8125rem;color:var(--ink-3)}
+.twrap{display:flex;flex-wrap:wrap;gap:8px}
+.tchip{height:34px;font-size:0.84375rem;gap:4px;padding:0 12px}.tchip.on{background:var(--basil-soft);color:var(--basil-ink);box-shadow:none}.tchip .i{width:14px;height:14px}
+.tchip:not(.on){color:var(--ink-3);text-decoration:line-through;background:transparent;box-shadow:inset 0 0 0 1px var(--line-2,var(--line))}
+.tadd{display:flex;gap:8px;margin-top:12px}
+.tadd input{flex:1;min-width:0;height:40px;border-radius:12px;padding:0 12px;background:var(--sunken);border:0;font:inherit;font-size:16px;color:var(--ink)}
+.tadd .btn{height:40px}
+.pw{position:relative}.pw+.pw .crow::before{content:"";position:absolute;left:72px;right:0;top:0;height:1px;background:var(--line)}
 </style>
 </head>
 <body>
@@ -1452,6 +1469,7 @@ function normalize(raw, {freshIds=false}={}){
     if(!c.choices || typeof c.choices!=='object' || Array.isArray(c.choices)) c.choices = {};
     if(c.favs!=null && (typeof c.favs!=='object' || Array.isArray(c.favs))) c.favs = {};
     if(c.photo!=null && typeof c.photo!=='string') delete c.photo;
+    if(c.have!=null && !isDay(c.have)) delete c.have;
   }
   const seen = new Set();
   d.list = d.list.filter(i=>i && typeof i==='object' && String(i.name ?? '').trim()).map(i=>{
@@ -1483,6 +1501,7 @@ function normalize(raw, {freshIds=false}={}){
       return {id:!freshIds&&okId(m.id)?m.id:uid(), name:str(m.name,40), items}; });
   }
   if(d.kitchen!=null){ if(typeof d.kitchen!=='object'||Array.isArray(d.kitchen)) d.kitchen={}; else for(const [k,v] of Object.entries(d.kitchen)) if(!v||typeof v!=='object'||(v.s!=='have'&&v.s!=='need')||!isDay(v.d)) delete d.kitchen[k]; }
+  if(d.tools!=null){ if(Array.isArray(d.tools)) d.tools=[...new Set(d.tools.map(x=>str(x,40)).filter(Boolean))].slice(0,100); else delete d.tools; }
   if(d.rsaved!=null) d.rsaved = Array.isArray(d.rsaved) ? [...new Set(d.rsaved.filter(x=>typeof x==='string'&&x&&x.length<=40))].slice(0,200) : [];
   if(d.budget!=null) d.budget = num(d.budget,1,9999,null);
   return d;
@@ -1666,7 +1685,7 @@ function listText(){
 }
 
 /* ================= rendering: shell ================= */
-const TABS = [['list','List','list'],['ideas','Ideas','bulb'],['recipes','Recipes','pot'],['catalog','Catalog','grid'],['history','History','clock']];
+const TABS = [['list','List','list'],['ideas','Ideas','bulb'],['recipes','Recipes','pot'],['catalog','Pantry','box'],['history','History','clock']];
 function renderTabs(){
   const t = tripTotals();
   const b = ([id,label,icn]) => `<button class="tab" data-act="tab" data-t="${id}" ${U.tab===id?'aria-current="page"':''}>${ic(icn)}<span>${label}</span>${id==='list'&&t.need.length?`<span class="badge num">${t.need.length}</span>`:''}</button>`;
@@ -1935,6 +1954,7 @@ function itemSheet(ref){
          : `<button class="choice empty" data-act="picker" data-n="${esc(name)}"><span class="ic">${ic('search','lg')}</span><span class="tx"><b>Choose the exact product</b><small>Pick a brand and size to see photos and prices. Star one and it’s picked for you every time.</small></span>${ic('right','sm')}</button>`;
   const hist = priceHist(name);
   if (hist.length) b += `<div class="phist">${ic('clock','sm')}<span>You paid ${hist.map(x=>`<b class="num">${money(x.price)}</b> ${fmtShort(x.date)}${x.store!==S.store?' at '+esc(x.store):''}`).join(' · ')}${v!=null&&hist[0].price&&Math.abs(hist[0].price-v)>.005&&hist[0].store===S.store?` · now ${money(v)}`:''}</span></div>`;
+  b += `<div class="lbl">At home</div><button class="toggle" data-act="pant" data-n="${esc(name)}" aria-pressed="${!!c.have}"><span class="tx">In my pantry<small>${c.have?`Since ${fmtShort(c.have)} · recipes count it as on hand`:'Turn on if you have it at home'}</small></span><span class="sw-t"></span></button>`;
   if (it){
     b += `<div class="lbl">On this trip</div><div class="g2">
       <div class="stepper"><button data-act="qty" data-d="-1" aria-label="Less">${ic('minus')}</button><b class="num" aria-live="polite">${it.qty}</b><button data-act="qty" data-d="1" aria-label="More">${ic('plus')}</button></div>
@@ -2182,9 +2202,9 @@ function bodyIdeas(){
 
 /* ================= Catalog ================= */
 function screenCatalog(){
-  return deco('catalog') + topBar('Catalog', {left:'<span style="width:64px"></span>', right:`<button class="btn sm ${U.cedit?'primary':'plain'}" data-act="cedit" style="flex:none;min-width:64px">${U.cedit?'Done':'Edit'}</button>`})
-   + `<div class="pad"><div class="titleblk"><h1 class="big">Catalog</h1><p class="lede">Everything you’ve ever added, with your favorite products. Search the store to add new things.</p></div>
-     <form class="srch" id="cform" style="margin-bottom:12px">${ic('search')}<label class="vh" for="cq">Search your catalog or the store</label><input id="cq" value="${esc(U.cq)}" placeholder="Search your items or ${esc(S.store)}" enterkeyhint="search"><button type="button" class="x" id="cqx" data-act="cqclear" aria-label="Clear" ${U.cq?'':'hidden'}>${ic('x','sm')}</button></form>
+  return deco('catalog') + topBar('Pantry', {left:'<span style="width:64px"></span>', right:`<button class="btn sm ${U.cedit?'primary':'plain'}" data-act="cedit" style="flex:none;min-width:64px">${U.cedit?'Done':'Edit'}</button>`})
+   + `<div class="pad"><div class="titleblk"><h1 class="big">Pantry</h1><p class="lede">What’s in your kitchen now, on top. Below is everything you’ve bought before, with your favorite products.</p></div>
+     <form class="srch" id="cform" style="margin-bottom:12px">${ic('search')}<label class="vh" for="cq">Search your catalog or the store</label><input id="cq" value="${esc(U.cq)}" placeholder="Search your pantry or ${esc(S.store)}" enterkeyhint="search"><button type="button" class="x" id="cqx" data-act="cqclear" aria-label="Clear" ${U.cq?'':'hidden'}>${ic('x','sm')}</button></form>
      </div><div class="pad" id="body">${bodyCatalog()}</div>`;
 }
 function bodyCatalog(){
@@ -2195,24 +2215,34 @@ function bodyCatalog(){
   const items = catSort(all.filter(c => (U.cfilter==='all'||c.cat===U.cfilter) && (!q || key(c.name).includes(q))));
   if (!U.cs) h += `<div class="chips" style="margin-top:0;margin-bottom:4px"><button class="chip txt ${U.cfilter==='all'?'on':''}" data-act="cfilter" data-c="all">All <span class="ct num">${all.length}</span></button>${CATS.filter(c=>counts[c[0]]).map(([k,n])=>`<button class="chip ${U.cfilter===k?'on':''}" data-act="cfilter" data-c="${k}"><span class="th art">${catGlyph(k)}</span>${esc(n)} <span class="ct num">${counts[k]}</span></button>`).join('')}</div>${all.length>1?`<div class="chips sortrow" style="margin-top:8px">${sortChip('c')}</div>${U.sortOpen==='c'?sortMenu('c'):''}`:''}`;
   if (q && !U.cs) h += `<button class="card" data-act="krun" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-top:12px;text-align:left">${storeMark(S.store,'sl')}<span style="flex:1;min-width:0"><b style="display:block;font-weight:600">Search ${esc(S.store)} for “${esc(U.cq)}”</b><small style="color:var(--ink-3);font-size:12.5px">Finds products and files them under a general item, like Bacon</small></span>${ic('right','sm')}</button>`;
-  const by = {}; items.forEach(c=>(by[c.cat]=by[c.cat]||[]).push(c));
+  const pan = items.filter(c=>c.have), rest = items.filter(c=>!c.have);
+  if (q && !U.cs && !S.cat[q]) h += `<button class="card" data-act="pantnew" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-top:10px;text-align:left"><span class="pnew">${ic('box','sm')}</span><span style="flex:1;min-width:0"><b style="display:block;font-weight:600">Add “${esc(U.cq.trim())}” to your pantry</b><small style="color:var(--ink-3);font-size:12.5px">For something you have at home</small></span>${ic('plus','sm')}</button>`;
+  const by = {}; rest.forEach(c=>(by[c.cat]=by[c.cat]||[]).push(c));
   if (U.cs && !q) return h;
   if (U.cs && !items.length) return h;
+  if (pan.length || (!q && !U.cs)) h += `<section class="sec pantry"><div class="sech"><h3>In your pantry</h3><span class="ct num">${pan.length}</span></div>${pan.length?`<div class="group">${pan.map(c=>crowHTML(c,true)).join('')}</div>`:`<div class="empty card" style="padding:18px"><p style="margin:0">Nothing here yet. Tap <b>+ Pantry</b> on things you have at home, and <b>Remove</b> when they run out.</p></div>`}</section>`;
+  if (!q && !U.cs) h += toolsSec();
+  if (rest.length) h += `<div class="sech" style="margin:24px 2px 0"><h3>Bought before</h3><span class="ct num">${rest.length}</span></div>`;
   if (!items.length) return h + (q?`<div class="empty"><div class="art-lg">${ART.search}</div><h4>Nothing in your catalog matches</h4><p>Tap “Search ${esc(S.store)}” above to find it and add it.</p></div>`:'');
-  if (SF.c!=='az') h += catSec('c-sorted', {most:'🔁',recent:'🕒',list:'📝',fav:'⭐'}[SF.c]||'🛍️', sortLabel('c'), items.length, items.map(crowHTML).join(''), 'var(--cat-other)', '', true);
+  if (SF.c!=='az' && rest.length) h += catSec('c-sorted', {most:'🔁',recent:'🕒',list:'📝',fav:'⭐'}[SF.c]||'🛍️', sortLabel('c'), rest.length, rest.map(c=>crowHTML(c)).join(''), 'var(--cat-other)', '', true);
   else CATS.forEach(([k,n]) => { if(!by[k]) return;
-    h += `${catSec('c-'+k, CEMO[k], n, by[k].length, by[k].map(crowHTML).join(''), `var(--cat-${k})`, '', !!(U.cq||'').trim())}`; });
-  h += `<p class="hint">${ic('info','sm')}<span>Tap an item to choose its product or favorites. Tap Edit, or swipe left, to remove things you don’t buy anymore.</span></p>`;
+    h += `${catSec('c-'+k, CEMO[k], n, by[k].length, by[k].map(c=>crowHTML(c)).join(''), `var(--cat-${k})`, '', !!(U.cq||'').trim())}`; });
+  h += `<p class="hint">${ic('info','sm')}<span>Tap <b>+ Pantry</b> when you have something at home and <b>Remove</b> when it runs out. Recipes count only what’s in your pantry. Tap an item to choose its product, or swipe left to forget it.</span></p>`;
   return h;
 }
-function crowHTML(c){
-  const fv=favs(c.name).length, on=onList(c.name), p=P(choice(c.name));
-  const sub = [p?cleanName(p):'No product chosen', fv?`★ ${fv}`:'', c.count?`${c.count}×`:''].filter(Boolean).join(' · ');
-  return `<div class="sw" data-kind="cat" data-k="${esc(key(c.name))}"><div class="sw-bg"><span>${ic('trash')} Remove</span></div><div class="crow ${U.cedit?'':'noedit'}" data-act="catitem" data-n="${esc(c.name)}">
-    ${U.cedit?`<button class="rm" data-act="rmcatq" data-n="${esc(c.name)}" aria-label="Remove ${esc(c.name)}">${ic('minus')}</button>`:''}
-    ${itemThumb(c.name,c.cat)}<button class="crt" data-act="catitem" data-n="${esc(c.name)}" ${U.cedit?'tabindex="-1"':''}><b>${esc(c.name)}</b><small>${esc(sub)}</small></button>
-    ${on?`<span class="onl">${ic('check','sm')}On list</span>`:`<button class="addbtn" data-act="catadd" data-n="${esc(c.name)}" aria-label="Add ${esc(c.name)} to list">${ic('plus')}</button>`}
-  </div></div>`;
+// inPan: a row in the "In your pantry" section. It has no swipe or Edit delete there, so removing it from the pantry can't forget the item by mistake.
+function crowHTML(c, inPan=false){
+  const fv=favs(c.name).length, on=onList(c.name), p=P(choice(c.name)), ed=U.cedit&&!inPan;
+  const sub = inPan ? [`In since ${fmtShort(c.have)}`, on?'On list':'', p?cleanName(p):''].filter(Boolean).join(' · ') : [p?cleanName(p):'No product chosen', fv?`★ ${fv}`:'', c.count?`${c.count}×`:''].filter(Boolean).join(' · ');
+  const pb = c.have ? `<button class="pbtn on" data-act="pant" data-n="${esc(c.name)}" aria-label="Remove ${esc(c.name)} from your pantry">${ic('x','sm')}Remove</button>`
+                    : `<button class="pbtn" data-act="pant" data-n="${esc(c.name)}" aria-label="Add ${esc(c.name)} to your pantry">${ic('plus','sm')}Pantry</button>`;
+  const lb = inPan ? '' : on ? `<span class="onl" title="On your list">${ic('check','sm')}<span class="vh">On list</span></span>` : `<button class="addbtn" data-act="catadd" data-n="${esc(c.name)}" aria-label="Add ${esc(c.name)} to list">${ic('cart')}</button>`;
+  const row = `<div class="crow ${ed?'':'noedit'}" data-act="catitem" data-n="${esc(c.name)}">
+    ${ed?`<button class="rm" data-act="rmcatq" data-n="${esc(c.name)}" aria-label="Forget ${esc(c.name)}">${ic('minus')}</button>`:''}
+    ${itemThumb(c.name,c.cat)}<button class="crt" data-act="catitem" data-n="${esc(c.name)}" ${ed?'tabindex="-1"':''}><b>${esc(c.name)}</b><small>${esc(sub)}</small></button>
+    <span class="cacts">${pb}${lb}</span>
+  </div>`;
+  return inPan ? `<div class="pw">${row}</div>` : `<div class="sw" data-kind="cat" data-k="${esc(key(c.name))}"><div class="sw-bg"><span>${ic('trash')} Forget</span></div>${row}</div>`;
 }
 function runKroger(q){ q=String(q||'').trim(); if(!q) return; const res=newRes(q); U.cs={q, n:6, res}; refresh();
   startSearch(res, ()=>{ if(U.cs&&U.cs.res===res) refreshCat(); }); }
@@ -2373,61 +2403,69 @@ const GI = {
 };
 // Recipes. To add one, copy an entry. In ing: [ingredient key, amount, 'o' if optional].
 const RECIPES = [
-  {id:'quesadillas', name:'Chicken quesadillas', emo:'🌮', time:20, serves:4, main:'chicken',
+  {id:'quesadillas', name:'Chicken quesadillas', emo:'🌮', time:20, serves:4, main:'chicken', tools:['skillet','stove'],
     ing:[['tortilla','8 large'],['chicken','2 cups cooked, shredded'],['cheese','2 cups'],['butter','2 tbsp'],['salsa','for dipping','o'],['sourcream','for dipping','o']],
     steps:['Melt a little butter in a large skillet over medium heat.','Lay a tortilla in the pan. Cover half of it with cheese and chicken, then a little more cheese.','Fold it over and cook 2–3 minutes a side, until golden and the cheese melts.','Cut into wedges and serve with salsa and sour cream.']},
-  {id:'spag-meatballs', name:'Spaghetti & meatballs', emo:'🍝', time:30, serves:4, main:'meatballs',
+  {id:'spag-meatballs', name:'Spaghetti & meatballs', emo:'🍝', time:30, serves:4, main:'meatballs', tools:['pot','saucepan','stove'],
     ing:[['spaghetti','1 lb'],['meatballs','24 (about 1 bag)'],['sauce','1 jar (24 oz)'],['parm','to taste','o'],['salt','for the pasta water']],
     steps:['Bring a big pot of salted water to a boil.','Warm the sauce in a saucepan, add the frozen meatballs, cover, and simmer 15–20 minutes, stirring now and then.','Cook the spaghetti as the box says, then drain.','Top the spaghetti with meatballs and sauce, and finish with Parmesan.']},
-  {id:'bacon-pancakes', name:'Bacon & pancake breakfast', emo:'🥞', time:25, serves:4, main:'pancake',
+  {id:'bacon-pancakes', name:'Bacon & pancake breakfast', emo:'🥞', time:25, serves:4, main:'pancake', tools:['oven','sheet','skillet','stove','bowl'],
     ing:[['pancake','2 cups'],['bacon','8 slices'],['egg','1'],['milk','1¼ cups'],['syrup','for serving'],['butter','for serving','o'],['oil','for the pan']],
     steps:['Lay the bacon on a foil-lined pan and bake at 400°F for 15–18 minutes, until crisp.','Whisk the pancake mix, milk and egg until just mixed. A few lumps are fine.','Heat a lightly oiled skillet over medium. Pour ¼ cup of batter per pancake.','Flip when bubbles pop on top, about 2 minutes, and cook 1 minute more.','Serve stacked with butter, syrup and the bacon.']},
-  {id:'ramen', name:'Upgraded ramen', emo:'🍜', time:10, serves:1, main:'ramen',
+  {id:'ramen', name:'Upgraded ramen', emo:'🍜', time:10, serves:1, main:'ramen', tools:['saucepan','stove'],
     ing:[['ramen','1 pack'],['egg','1'],['onion','2, sliced'],['water','2 cups'],['soy','1 tsp','o'],['hot','a few drops','o']],
     steps:['Bring the water to a boil and gently lower in the egg. Cook 6½ minutes for a jammy yolk.','Move the egg to cold water. Add the noodles to the pot and cook 3 minutes.','Stir in the seasoning packet and soy sauce.','Peel and halve the egg. Top the bowl with it, the green onions and hot sauce.']},
-  {id:'texas-pizza', name:'Garlic Texas toast pizzas', emo:'🍕', time:15, serves:4, main:'texas',
+  {id:'texas-pizza', name:'Garlic Texas toast pizzas', emo:'🍕', time:15, serves:4, main:'texas', tools:['oven','sheet'],
     ing:[['texas','8 slices'],['psauce','½ cup'],['mozz','1 cup'],['pepperoni','24 slices','o']],
     steps:['Heat the oven to 425°F and lay the frozen toast on a baking sheet.','Bake 5 minutes, until the tops just start to brown.','Spread each slice with sauce, then add cheese and pepperoni.','Bake 4–5 minutes more, until the cheese bubbles.']},
-  {id:'naan-pizza', name:'Naan pizzas', emo:'🫓', time:15, serves:2, main:'naan',
+  {id:'naan-pizza', name:'Naan pizzas', emo:'🫓', time:15, serves:2, main:'naan', tools:['oven','sheet'],
     ing:[['naan','2'],['psauce','⅓ cup'],['mozz','1 cup'],['pepperoni','16 slices','o'],['oil','a drizzle']],
     steps:['Heat the oven to 425°F. Put the naan on a baking sheet and brush the edges with oil.','Spread with sauce, then top with cheese and pepperoni.','Bake 8–10 minutes, until the cheese melts and the edges crisp.','Let it sit a minute, then slice.']},
-  {id:'bacon-mac', name:'Bacon mac & cheese', emo:'🧀', time:25, serves:4, main:'bacon',
+  {id:'bacon-mac', name:'Bacon mac & cheese', emo:'🧀', time:25, serves:4, main:'bacon', tools:['skillet','pot','stove'],
     ing:[['mac','2 boxes'],['bacon','6 slices'],['milk','½ cup'],['butter','4 tbsp'],['cheese','1 cup','o'],['salt','for the pasta water']],
     steps:['Cook the bacon in a skillet until crisp. Drain on a paper towel and crumble.','Boil the macaroni in salted water as the box says, then drain.','Stir in the butter, milk and cheese packets, plus the shredded cheese.','Fold in the bacon and serve right away.']},
-  {id:'oven-chicken', name:'Crispy oven chicken & fries with ranch', emo:'🍗', time:35, serves:4, main:'tenders',
+  {id:'oven-chicken', name:'Crispy oven chicken & fries with ranch', emo:'🍗', time:35, serves:4, main:'tenders', tools:['oven','sheet'],
     ing:[['tenders','1 bag'],['fries','1 bag'],['ranch','for dipping'],['ketchup','for dipping','o']],
     steps:['Heat the oven as the bags say (usually 425°F).','Spread the fries on one sheet pan and the chicken on another, in single layers.','Bake, flipping halfway, until both are golden and crisp, about 20–25 minutes.','Serve with ranch and ketchup for dipping.']},
-  {id:'ranch-wraps', name:'Chicken ranch wraps', emo:'🌯', time:15, serves:4, main:'chicken',
+  {id:'ranch-wraps', name:'Chicken ranch wraps', emo:'🌯', time:15, serves:4, main:'chicken', tools:[],
     ing:[['tortilla','4 large'],['chicken','2 cups cooked, sliced'],['ranch','¼ cup'],['lettuce','2 cups, shredded'],['cheese','1 cup'],['bacon','4 slices, cooked','o'],['tomato','1, diced','o']],
     steps:['Warm the tortillas for a few seconds so they fold without cracking.','Spread each with ranch.','Add lettuce, chicken, cheese, and bacon and tomato if you have them.','Fold in the sides, roll up tight, and cut in half.']},
-  {id:'meatball-subs', name:'Meatball subs', emo:'🥖', time:25, serves:4, main:'meatballs',
+  {id:'meatball-subs', name:'Meatball subs', emo:'🥖', time:25, serves:4, main:'meatballs', tools:['saucepan','stove','oven','sheet'],
     ing:[['rolls','4'],['meatballs','16'],['sauce','1½ cups'],['provolone','4 slices or 1 cup'],['parm','a sprinkle','o']],
     steps:['Simmer the meatballs in the sauce, covered, for 15 minutes.','Heat the oven to 400°F. Split the rolls and toast them open for 3 minutes.','Fill each roll with meatballs and sauce, and top with cheese.','Bake 4–5 minutes, until the cheese melts. Add Parmesan.']},
-  {id:'sweet-tea', name:'Southern sweet tea', emo:'🧋', time:15, serves:8, main:'tea',
+  {id:'sweet-tea', name:'Southern sweet tea', emo:'🧋', time:15, serves:8, main:'tea', tools:['saucepan','stove','pitcher'],
     ing:[['tea','3 family-size bags'],['sugar','1 cup'],['water','1 gallon'],['lemon','for serving','o']],
     steps:['Bring 4 cups of water to a boil, then take it off the heat.','Add the tea bags and steep 10–15 minutes. Lift them out without squeezing, so it isn’t bitter.','Stir in the sugar while the tea is hot, until it dissolves.','Pour into a pitcher, add 12 cups of cold water, and chill. Serve over ice with lemon.']},
-  {id:'nutella-toast', name:'Nutella toast', emo:'🍫', time:5, serves:1, main:'nutella',
+  {id:'nutella-toast', name:'Nutella toast', emo:'🍫', time:5, serves:1, main:'nutella', tools:['toaster|oven'],
     ing:[['bread','2 slices'],['nutella','2 tbsp'],['banana','½, sliced','o'],['berries','a few, sliced','o']],
     steps:['Toast the bread until golden.','Spread on the Nutella while the toast is warm.','Top with banana or strawberries if you have them.']},
-  {id:'pb-banana', name:'PB & banana toast', emo:'🍌', time:5, serves:1, main:'pb',
+  {id:'pb-banana', name:'PB & banana toast', emo:'🍌', time:5, serves:1, main:'pb', tools:['toaster|oven'],
     ing:[['bread','2 slices'],['pb','2 tbsp'],['banana','1, sliced'],['honey','a drizzle','o']],
     steps:['Toast the bread.','Spread with peanut butter.','Layer on the banana slices and drizzle with honey.']},
-  {id:'alfredo', name:'Chicken alfredo', emo:'🍝', time:25, serves:4, main:'chicken',
+  {id:'alfredo', name:'Chicken alfredo', emo:'🍝', time:25, serves:4, main:'chicken', tools:['pot','stove'],
     ing:[['fettuccine','1 lb'],['alfredo','1 jar (15 oz)'],['chicken','2 cups cooked, sliced'],['parm','to taste','o'],['broccoli','2 cups florets','o'],['salt','for the pasta water']],
     steps:['Cook the fettuccine in salted water as the box says. Add the broccoli for the last 3 minutes.','Drain, saving ½ cup of the pasta water.','Warm the alfredo sauce and chicken in the pot, then toss in the pasta.','Loosen with a splash of pasta water if needed, and top with Parmesan.']},
-  {id:'blt', name:'BLTs', emo:'🥪', time:15, serves:2, main:'bacon',
+  {id:'blt', name:'BLTs', emo:'🥪', time:15, serves:2, main:'bacon', tools:['skillet|oven','stove|oven','toaster|oven'],
     ing:[['bacon','8 slices'],['bread','4 slices'],['lettuce','4 leaves'],['tomato','1, sliced'],['mayo','2 tbsp'],['pepper','a pinch']],
     steps:['Cook the bacon until crisp and drain on a paper towel.','Toast the bread and spread with mayo.','Layer lettuce, tomato (with a pinch of pepper) and bacon.','Top with the other slice and cut in half.']},
-  {id:'garlic-bread', name:'Cheesy garlic bread', emo:'🧄', time:15, serves:6, main:'frbread',
+  {id:'garlic-bread', name:'Cheesy garlic bread', emo:'🧄', time:15, serves:6, main:'frbread', tools:['oven','sheet'],
     ing:[['frbread','1 loaf'],['butter','4 tbsp, soft'],['garlic','3 cloves, minced (or 1 tsp powder)'],['mozz','1 cup'],['parm','2 tbsp','o']],
     steps:['Heat the oven to 400°F. Split the loaf in half lengthwise.','Mix the butter and garlic, and spread it over the cut sides.','Top with mozzarella and Parmesan.','Bake 10–12 minutes, until bubbly, then slice.']},
-  {id:'fried-rice', name:'Chicken fried rice', emo:'🍚', time:25, serves:4, main:'chicken',
+  {id:'fried-rice', name:'Chicken fried rice', emo:'🍚', time:25, serves:4, main:'chicken', tools:['skillet','stove'],
     ing:[['rice','3 cups cooked (cold is best)'],['chicken','1½ cups cooked, diced'],['egg','2'],['peas','1 cup'],['soy','3 tbsp'],['onion','2, sliced','o'],['oil','2 tbsp']],
     steps:['Heat the oil in a large skillet over medium-high.','Scramble the eggs, then push them to the side.','Add the peas and carrots and cook 2 minutes. Add the rice and chicken.','Stir-fry 4–5 minutes, until hot. Add the soy sauce and green onions, and toss.']},
-  {id:'breakfast-tacos', name:'Breakfast tacos', emo:'🌮', time:15, serves:4, main:'egg',
+  {id:'breakfast-tacos', name:'Breakfast tacos', emo:'🌮', time:15, serves:4, main:'egg', tools:['skillet','stove','bowl'],
     ing:[['tortilla','8 small'],['egg','6'],['bacon','6 slices (or sausage)'],['cheese','1 cup'],['salsa','for topping','o'],['hot','to taste','o'],['butter','1 tbsp','o']],
     steps:['Cook the bacon until crisp and chop it.','Whisk the eggs and scramble them in butter over medium-low until just set.','Warm the tortillas in a dry pan.','Fill with eggs, bacon and cheese. Top with salsa or hot sauce.']},
 ];
+// Kitchen tools. A recipe's tools list uses these ids; 'toaster|oven' means either one works.
+const TOOLS = [['oven','Oven'],['stove','Stovetop'],['microwave','Microwave'],['toaster','Toaster'],['airfryer','Air fryer'],['slowcooker','Slow cooker'],['instapot','Instant Pot'],['ricecooker','Rice cooker'],['blender','Blender'],['grill','Grill'],['pot','Big pot'],['saucepan','Saucepan'],['skillet','Skillet'],['sheet','Baking sheet'],['bowl','Mixing bowl'],['whisk','Whisk'],['colander','Colander'],['pitcher','Pitcher']];
+const TOOLN = Object.fromEntries(TOOLS);
+// Until you change anything, every tool counts as yours. After that, S.tools lists what you have (plus any you added).
+const toolsSet = () => Array.isArray(S.tools) ? S.tools : null;
+const hasTool = t => { const s=toolsSet(); return !s || s.includes(t); };
+const toolOk = alt => alt.split('|').some(hasTool);
+const toolName = alt => alt.split('|').map(t=>TOOLN[t]||t).join(' or ');
 const RBY = Object.fromEntries(RECIPES.map(r=>[r.id, r]));
 const ING = {};   // compiled ingredient matchers, by key
 for(const [k,[n,cat,words,fl]] of Object.entries(GI)){
@@ -2440,33 +2478,40 @@ const MAINS = [['Chicken',['chicken','tenders']],['Bacon',['bacon']],['Meatballs
 // does an item (its name, plus the product chosen for it) count as this ingredient?
 const ingHit = (g, hay) => { const parts=hay.split(' | '); return g.ex.includes(parts[0]) || (!!g.re && g.re.test(hay)); };
 const hayOf = name => { const p=P(choice(name)); return key(name) + (p ? ' | ' + key(cleanName(p)) : ''); };
-// What's in your kitchen: checked off on the list, bought in the last 3 weeks, or what you told us.
+// What you have = what's in your Pantry (catalog items marked as on hand). The list only tells us what's coming.
 function haveIdx(){
-  const cut=isoDay(21), recent=[], done=[], open=[];
-  for(const c of Object.values(S.cat)) if(c.last && c.last>=cut) recent.push(hayOf(c.name));
-  for(const t of S.trips){ if(!(t.date>=cut)) continue; for(const i of t.items) recent.push(key(i.name)); }
+  const pantry=[], done=[], open=[];
+  for(const c of Object.values(S.cat)) if(c.have) pantry.push(hayOf(c.name));
   for(const i of S.list) (i.done?done:open).push(hayOf(i.name));
-  return {recent, done, open};
+  return {pantry, done, open};
 }
 const kitchen = () => (S.kitchen && typeof S.kitchen==='object' && !Array.isArray(S.kitchen)) ? S.kitchen : {};
-function boughtSince(g, d){
-  return S.trips.some(t=>t.date>d && t.items.some(i=>ingHit(g,key(i.name)))) || Object.values(S.cat).some(c=>c.last && c.last>d && ingHit(g,key(c.name)));
+// the catalog item that stands for an ingredient: the one you buy most
+const bestCat = g => Object.values(S.cat).filter(c=>ingHit(g, hayOf(c.name))).sort((a,b)=>(b.count||0)-(a.count||0))[0] || null;
+// Taps from the first Recipes version were kept in S.kitchen. On your next pantry change they move into the Pantry, so nothing you told us is lost.
+function foldKitchen(){
+  const k=S.kitchen; if(!k || typeof k!=='object' || Array.isArray(k)) return;
+  for(const [gk,v] of Object.entries(k)){
+    if(!v || v.s!=='have') continue;
+    const g=ING[gk];
+    if(g && !g.b){ const c=bestCat(g) || catFor(g.n, g.cat); if(!c.have) c.have = isDay(v.d) ? v.d : isoDay(0); }
+    delete k[gk];
+  }
+  if(!Object.keys(k).length) delete S.kitchen;
 }
 // 'have' | 'list' | 'need'
 function ingStatus(g, hv){
-  if(hv.done.some(h=>ingHit(g,h))) return 'have';
-  const kc=kitchen()[g.k], onl=hv.open.some(h=>ingHit(g,h));
-  if(kc && kc.s==='need' && !boughtSince(g, kc.d)) return onl?'list':'need';
-  if(kc && kc.s==='have' && kc.d>=isoDay(30)) return 'have';
-  if(g.b) return 'have';
-  if(onl) return 'list';
-  if(hv.recent.some(h=>ingHit(g,h))) return 'have';
+  const kc=kitchen()[g.k];
+  if(hv.pantry.some(h=>ingHit(g,h))) return 'have';
+  if(kc && kc.s==='have') return 'have';                       // not moved into the Pantry yet
+  if(g.b && !(kc && kc.s==='need')) return 'have';             // salt, pepper, oil, water: on hand unless you say not
+  if(hv.open.some(h=>ingHit(g,h)) || hv.done.some(h=>ingHit(g,h))) return 'list';
   return 'need';
 }
 function rEval(r, hv){
   const rows = r.ing.map(([k,q,f])=>({g:ING[k], q:q||'', o:f==='o'})).filter(x=>x.g).map(x=>({...x, s:ingStatus(x.g,hv)}));
   const req = rows.filter(x=>!x.o);
-  return {r, rows, req, miss:req.filter(x=>x.s!=='have'), need:req.filter(x=>x.s==='need'), score:req.filter(x=>x.s==='have'&&!x.g.b).length};
+  return {r, rows, req, tmiss:(r.tools||[]).filter(a=>!toolOk(a)), miss:req.filter(x=>x.s!=='have'), need:req.filter(x=>x.s==='need'), score:req.filter(x=>x.s==='have'&&!x.g.b).length};
 }
 const rUses = (r, name) => { const h=hayOf(name); return r.ing.some(([k])=>ING[k]&&ingHit(ING[k],h)) || rMatch(r, key(name)); };
 const rHay = r => key([r.name, ...r.ing.map(([k])=>ING[k]?ING[k].n+' '+GI[k][2].replace(/[|=]/g,' '):'')].join(' '));
@@ -2482,7 +2527,7 @@ function recipePic(r, cls){
 }
 function rcard(e){
   const r=e.r, sv=isSaved(r.id);
-  const st = !e.miss.length ? `<span class="rst ok">${ic('check','sm')}You have everything</span>`
+  const st = e.tmiss.length ? `<span class="rst">Needs ${e.tmiss.map(a=>esc(toolName(a).toLowerCase())).join(', ')}</span>` : !e.miss.length ? `<span class="rst ok">${ic('check','sm')}You have everything</span>`
     : `<span class="rst ${e.need.length?'':'lst'}">${e.need.length?'Need ':'On your list: '}${e.miss.slice(0,3).map(x=>esc(x.g.n)+(x.s==='list'&&e.need.length?' (on list)':'')).join(', ')}${e.miss.length>3?` +${e.miss.length-3}`:''}</span>`;
   return `<button class="rcard" data-act="recipe" data-id="${r.id}">${recipePic(r,'rpic')}<span class="rtx"><b>${esc(r.name)}</b><small class="num">${r.time} min · Serves ${r.serves}${sv?' · ♥ Saved':''}</small>${st}</span>${ic('right','sm')}</button>`;
 }
@@ -2511,16 +2556,16 @@ function bodyRecipes(){
     return h + `<div class="empty card"><div class="art-lg">${ART.search}</div><h4>No recipes${what?` with “${esc(what)}”`:''} yet</h4><p>We have ${RECIPES.length} built-in recipes. Try another ingredient, or look for more online.</p><div class="rbtns"><button class="btn soft sm" data-act="rclear">Show all recipes</button>${what?`<a class="btn plain sm" href="https://www.google.com/search?q=${encodeURIComponent(what+' recipe')}" target="_blank" rel="noopener">${ic('ext','sm')} More online</a>`:''}</div></div>`;
   }
   const saved = ev.filter(e=>isSaved(e.r.id));
-  const rd = ev.filter(e=>!e.miss.length && e.score>0).sort(ready);
-  const near = ev.filter(e=>e.miss.length>=1 && e.miss.length<=2 && e.score>0).sort(ready);
+  const rd = ev.filter(e=>!e.miss.length && !e.tmiss.length && e.score>0).sort(ready);
+  const near = ev.filter(e=>!e.tmiss.length && e.miss.length>=1 && e.miss.length<=2 && e.score>0).sort(ready);
   const used = new Set([...rd,...near].map(e=>e.r.id));
   if(saved.length) h += rsec('Saved', saved.length, saved);
   if(rd.length) h += rsec('Ready to cook', 'You have everything', rd);
   if(near.length) h += rsec('Missing 1–2 things', near.length, near);
-  if(!rd.length && !near.length) h += `<div class="empty card" style="margin-top:18px"><div class="art-lg">${ART.basket}</div><h4>Nothing’s ready to cook yet</h4><p>Finish a trip or check things off, and recipes you can make show up here. You can also open a recipe and tap what you already have.</p></div>`;
+  if(!rd.length && !near.length) h += `<div class="empty card" style="margin-top:18px"><div class="art-lg">${ART.basket}</div><h4>Nothing’s ready to cook yet</h4><p>Add what’s in your kitchen to your Pantry, and recipes you can make show up here. You can also open a recipe and tap what you have.</p><button class="btn soft sm" data-act="tab" data-t="catalog">${ic('box','sm')} Open Pantry</button></div>`;
   const more = ev.filter(e=>!used.has(e.r.id)).sort(ready);
   if(more.length) h += rsec(rd.length||near.length?'More recipes':'All recipes', more.length, more);
-  h += `<p class="hint">${ic('info','sm')}<span>“Have” comes from what you checked off, bought in the last 3 weeks, or told us in a recipe. Salt, pepper, oil and water count as on hand.</span></p>`;
+  h += `<p class="hint">${ic('info','sm')}<span>“Have” means it’s in your Pantry. Salt, pepper, oil and water count as on hand unless you tap them in a recipe.</span></p>`;
   return h;
 }
 function recipeSheet(arg){
@@ -2531,7 +2576,10 @@ function recipeSheet(arg){
     <div class="rmeta"><span>${ic('clock','sm')}<span class="num">${r.time} min</span></span><span>${ic('bowl','sm')}Serves <span class="num">${r.serves}</span></span><span class="sp"></span><button class="btn sm ${sv?'soft':'plain'} rsave" data-act="rsave" data-id="${r.id}" aria-pressed="${sv}">${ic('heart','sm'+(sv?' fill':''))} ${sv?'Saved':'Save'}</button></div>`;
   b += `<div class="lbl">Ingredients<span class="sp"></span><span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">You have ${nHave} of ${e.req.length}</span></div>
     <div class="ings card">${e.rows.map(x=>`<button class="ingr ${x.s}" data-act="ingtap" data-id="${r.id}" data-k="${x.g.k}" aria-label="${esc(x.g.n)}: ${x.s==='have'?'you have it':x.s==='list'?'on your list':'you need it'}. Tap to change."><span class="dot" aria-hidden="true">${x.s==='have'?ic('check','sm'):x.s==='list'?ic('list','sm'):ic('plus','sm')}</span><span class="tx"><b>${esc(x.g.n)}</b><small>${esc(x.q)}${x.o?' · optional':''}</small></span><span class="pill">${x.s==='have'?'Have':x.s==='list'?'On list':'Need'}</span></button>`).join('')}</div>
-    <p class="hint">${ic('info','sm')}<span>Tap an ingredient to say you have it or need it. We’ll remember for every recipe.</span></p>`;
+    <p class="hint">${ic('info','sm')}<span>Tap an ingredient to add it to your Pantry, or tap again to take it out. Every recipe uses your Pantry.</span></p>`;
+  if (r.tools && r.tools.length) b += `<div class="lbl">Tools<span class="sp"></span>${e.tmiss.length?`<span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">Missing ${e.tmiss.length}</span>`:''}</div>
+    <div class="ings card">${r.tools.map(a=>{ const ok=toolOk(a), t=a.split('|')[0]; return `<button class="ingr ${ok?'have':'need'}" data-act="tool" data-t="${esc(t)}" aria-label="${esc(toolName(a))}: ${ok?'you have it':'you don’t have it'}. Tap to change."><span class="dot" aria-hidden="true">${ok?ic('check','sm'):ic('x','sm')}</span><span class="tx"><b>${esc(toolName(a))}</b></span><span class="pill">${ok?'Have':'Don’t have'}</span></button>`; }).join('')}</div>
+    <p class="hint">${ic('info','sm')}<span>Tap a tool you don’t have. Change all your tools on the Pantry tab.</span></p>`;
   b += `<div class="lbl">Steps<span class="sp"></span>${steps.length?`<span class="num" style="text-transform:none;letter-spacing:0;font-weight:500">${steps.length} of ${r.steps.length} done</span>`:''}</div><ol class="rsteps">${r.steps.map((s,i)=>`<li><button class="rstep ${steps.includes(i)?'done':''}" data-act="rstep" data-id="${r.id}" data-i="${i}" aria-pressed="${steps.includes(i)}"><span class="n num">${steps.includes(i)?ic('check','sm'):i+1}</span><span class="tx">${esc(s)}</span></button></li>`).join('')}</ol>`;
   const n=e.need.length;
   const foot = n ? `<button class="btn primary block" data-act="radd" data-id="${r.id}">${ic('plus')} Add ${n} missing item${n>1?'s':''} to my list</button>`
@@ -2542,14 +2590,33 @@ function recipeSheet(arg){
 function addMissing(r){
   const e=rEval(r,haveIdx()), made=[];
   for(const x of e.need){
-    const c = Object.values(S.cat).filter(c=>ingHit(x.g, hayOf(c.name))).sort((a,b)=>(b.count||0)-(a.count||0))[0];
+    const c = bestCat(x.g);
     const nm = c ? c.name : x.g.n, had = S.list.some(i=>key(i.name)===key(nm));
     const it = addItem(nm, {cat:c?c.cat:x.g.cat});
     if(it && !had) made.push(it.id);
-    // a "need" from the kitchen check is answered by putting it on the list
   }
   return made;
 }
+
+// The Kitchen tools section on the Pantry tab
+function toolsSec(){
+  const set=toolsSet(), custom=(set||[]).filter(t=>!TOOLN[t]);
+  const n = TOOLS.filter(([t])=>hasTool(t)).length + custom.length;
+  const chip = (t,l,on) => `<button class="chip txt tchip ${on?'on':''}" data-act="tool" data-t="${esc(t)}" aria-pressed="${on}">${on?ic('check','sm'):''}${esc(l)}</button>`;
+  const inner = `<div class="tools"><p class="tnote">${set?'Tap anything you don’t have. Recipes that need it won’t show as ready.':'Everything is checked to start. Tap what you don’t have.'}</p>
+    <div class="twrap">${TOOLS.map(([t,l])=>chip(t,l,hasTool(t))).join('')}${custom.map(t=>chip(t,t,true)).join('')}</div>
+    <form id="toolform" class="tadd"><label class="vh" for="toolIn">Add a tool</label><input id="toolIn" placeholder="Add another, like waffle maker" maxlength="40" autocomplete="off" enterkeyhint="done"><button class="btn soft sm" type="submit">${ic('plus','sm')} Add</button></form></div>`;
+  return catSec('tools', '🍳', 'Kitchen tools', n, inner, 'var(--cat-household)', 'Appliances, pots and pans');
+}
+// The form is redrawn with the list, so listen on the page instead of on the form.
+document.addEventListener('submit', e=>{
+  if(!e.target || e.target.id!=='toolform') return; e.preventDefault();
+  const inp=$('#toolIn'), v=str(inp&&inp.value, 40); if(!v) return;
+  const base = Array.isArray(S.tools) ? S.tools.slice() : TOOLS.map(x=>x[0]);
+  const known = TOOLS.find(([,l])=>key(l)===key(v)), t = known ? known[0] : v, label = known ? known[1] : v;
+  if(base.some(x=>key(x)===key(t))){ toast(`${label} is already in your kitchen`,{icon:'info'}); return; }
+  act(`${label} added to your kitchen`, 'box', ()=>{ const prev=Array.isArray(S.tools)?S.tools.slice():null; S.tools=[...base, t]; return ()=>{ if(prev) S.tools=prev; else delete S.tools; }; });
+});
 
 /* ================= History ================= */
 function screenHistory(){
@@ -2841,8 +2908,28 @@ document.addEventListener('click', e=>{
       act(was?'Removed from saved recipes':'Saved to your recipes', 'heart', ()=>{ const prev=Array.isArray(S.rsaved)?S.rsaved.slice():null; S.rsaved = was ? (prev||[]).filter(x=>x!==id) : [id, ...(prev||[])]; return ()=>{ if(prev) S.rsaved=prev; else delete S.rsaved; }; });
       refreshSheet(); break; }
     case 'rstep': { const i=+el.dataset.i, s=U.rsteps[id]=U.rsteps[id]||[], j=s.indexOf(i); if(j>=0) s.splice(j,1); else s.push(i); refreshSheet(); break; }
-    case 'ingtap': { const g=ING[el.dataset.k]; if(!RBY[id]||!g) break; const to = ingStatus(g, haveIdx())==='have' ? 'need' : 'have';
-      act(to==='have'?`Got it: you have ${g.n.toLowerCase()}`:`Marked ${g.n.toLowerCase()} as needed`, to==='have'?'check':'cart', ()=>{ const had=S.kitchen&&typeof S.kitchen==='object'&&!Array.isArray(S.kitchen), prev=had?S.kitchen[g.k]:undefined; if(!had) S.kitchen={}; S.kitchen[g.k]={s:to, d:isoDay(0)}; return ()=>{ if(prev) S.kitchen[g.k]=prev; else delete S.kitchen[g.k]; }; });
+    case 'ingtap': { const g=ING[el.dataset.k]; if(!RBY[id]||!g) break; const low=g.n.toLowerCase();
+      if(ingStatus(g, haveIdx())==='have'){
+        act(g.b?`Marked ${low} as needed`:`Took ${low} out of your pantry`, 'box', ()=>{ foldKitchen(); const gone=[];
+          for(const c of Object.values(S.cat)) if(c.have && ingHit(g, hayOf(c.name))){ gone.push([c, c.have]); delete c.have; }
+          let kp; if(g.b){ if(!S.kitchen||typeof S.kitchen!=='object'||Array.isArray(S.kitchen)) S.kitchen={}; kp=S.kitchen[g.k]; S.kitchen[g.k]={s:'need', d:isoDay(0)}; }
+          return ()=>{ gone.forEach(([c,v])=>{ c.have=v; }); if(g.b && S.kitchen){ if(kp) S.kitchen[g.k]=kp; else delete S.kitchen[g.k]; } }; });
+      } else {
+        act(`Added ${low} to your pantry`, 'box', ()=>{ foldKitchen();
+          if(g.b){ const kp=kitchen()[g.k]; if(S.kitchen) delete S.kitchen[g.k]; return ()=>{ if(kp){ if(!S.kitchen||typeof S.kitchen!=='object') S.kitchen={}; S.kitchen[g.k]=kp; } }; }
+          let c=bestCat(g), made=false; if(!c){ c=catFor(g.n, g.cat); made=true; }
+          const prev=c.have; c.have=isoDay(0);
+          return ()=>{ if(made) delete S.cat[key(c.name)]; else if(prev) c.have=prev; else delete c.have; }; });
+      }
+      refreshSheet(); break; }
+    case 'pant': { const k0=key(name); if(!S.cat[k0]) break; const was=!!S.cat[k0].have;
+      act(was?`Took ${S.cat[k0].name} out of your pantry`:`${S.cat[k0].name} is in your pantry`, 'box', ()=>{ foldKitchen(); const c=S.cat[k0]; const prev=c.have; if(was) delete c.have; else c.have=isoDay(0); return ()=>{ const cc=S.cat[k0]; if(!cc) return; if(prev) cc.have=prev; else delete cc.have; }; });
+      refreshSheet(); break; }
+    case 'pantnew': { const nm=String(U.cq||'').trim().slice(0,80); if(!nm) break; const k0=key(nm);
+      act(`${nm[0].toUpperCase()+nm.slice(1)} is in your pantry`, 'box', ()=>{ foldKitchen(); const made=!S.cat[k0]; const c=catFor(made?nm[0].toUpperCase()+nm.slice(1):nm); const prev=c.have; c.have=isoDay(0); return ()=>{ if(made) delete S.cat[k0]; else if(prev) c.have=prev; else delete c.have; }; });
+      U.cq=''; renderScreen(); break; }
+    case 'tool': { const t=el.dataset.t; if(!t) break; const base = Array.isArray(S.tools) ? S.tools.slice() : TOOLS.map(x=>x[0]); const had=base.includes(t), nm=TOOLN[t]||t;
+      act(had ? (TOOLN[t]?`Noted: no ${nm.toLowerCase()}`:`Removed ${nm}`) : `${nm} added to your kitchen`, 'box', ()=>{ const prev=Array.isArray(S.tools)?S.tools.slice():null; S.tools = had ? base.filter(x=>x!==t) : [...base, t]; return ()=>{ if(prev) S.tools=prev; else delete S.tools; }; });
       refreshSheet(); break; }
     case 'radd': { const r=RBY[id]; if(!r) break; const made=addMissing(r); refresh(); refreshSheet();
       if(!made.length){ toast('Already on your list',{icon:'info'}); break; }
